@@ -6,7 +6,8 @@ def calculate_total_cards(df: pd.DataFrame, quantity_col: str = None) -> int:
         return 0
 
     if quantity_col and quantity_col in df.columns:
-        return int(df[quantity_col].sum())
+        total = df[quantity_col].sum()
+        return int(float(total)) if pd.notna(total) else 0
     return len(df)
 
 def breakdown_by_column(df: pd.DataFrame, column: str) -> pd.Series:
@@ -34,17 +35,23 @@ def calculate_financial_metrics(df: pd.DataFrame, price_col: str, value_col: str
 
     if price_col in df.columns:
         total_investment = df[price_col].sum()
-        metrics['total_investment'] = float(total_investment)
-        metrics['average_investment'] = float(df[price_col].mean())
-        metrics['min_investment'] = float(df[price_col].min())
-        metrics['max_investment'] = float(df[price_col].max())
+        metrics['total_investment'] = float(total_investment) if pd.notna(total_investment) else 0.0
+        avg_inv = df[price_col].mean()
+        metrics['average_investment'] = float(avg_inv) if pd.notna(avg_inv) else 0.0
+        min_inv = df[price_col].min()
+        metrics['min_investment'] = float(min_inv) if pd.notna(min_inv) else 0.0
+        max_inv = df[price_col].max()
+        metrics['max_investment'] = float(max_inv) if pd.notna(max_inv) else 0.0
 
     if value_col in df.columns:
         total_value = df[value_col].sum()
-        metrics['total_current_value'] = float(total_value)
-        metrics['average_value'] = float(df[value_col].mean())
-        metrics['min_value'] = float(df[value_col].min())
-        metrics['max_value'] = float(df[value_col].max())
+        metrics['total_current_value'] = float(total_value) if pd.notna(total_value) else 0.0
+        avg_val = df[value_col].mean()
+        metrics['average_value'] = float(avg_val) if pd.notna(avg_val) else 0.0
+        min_val = df[value_col].min()
+        metrics['min_value'] = float(min_val) if pd.notna(min_val) else 0.0
+        max_val = df[value_col].max()
+        metrics['max_value'] = float(max_val) if pd.notna(max_val) else 0.0
 
     if price_col in df.columns and value_col in df.columns:
         metrics['total_gain_loss'] = metrics['total_current_value'] - metrics['total_investment']
@@ -65,13 +72,16 @@ def count_card_attributes(df: pd.DataFrame, rookie_col: str = None,
         return counts
 
     if rookie_col and rookie_col in df.columns:
-        counts['rookie_cards'] = int(df[rookie_col].notna().sum())
+        rookie_count = df[rookie_col].notna().sum()
+        counts['rookie_cards'] = int(float(rookie_count)) if pd.notna(rookie_count) else 0
 
     if graded_col and graded_col in df.columns:
-        counts['graded_cards'] = int(df[graded_col].notna().sum())
+        graded_count = df[graded_col].notna().sum()
+        counts['graded_cards'] = int(float(graded_count)) if pd.notna(graded_count) else 0
 
     if numbered_col and numbered_col in df.columns:
-        counts['numbered_cards'] = int(df[numbered_col].notna().sum())
+        numbered_count = df[numbered_col].notna().sum()
+        counts['numbered_cards'] = int(float(numbered_count)) if pd.notna(numbered_count) else 0
 
     return counts
 

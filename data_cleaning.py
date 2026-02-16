@@ -23,7 +23,7 @@ def clean_dataframe(df: pd.DataFrame) -> pd.DataFrame:
 
     df = df.copy()
 
-    df.columns = [normalize_column_name(col) for col in df.columns]
+    df.columns = [normalize_column_name(str(col)) for col in df.columns]
 
     numeric_columns = ['price', 'cost', 'value', 'current_value', 'purchase_price',
                       'year', 'quantity', 'qty', 'count', 'number', 'serial_number']
@@ -37,11 +37,16 @@ def clean_dataframe(df: pd.DataFrame) -> pd.DataFrame:
         if any(keyword in col for keyword in date_columns):
             df[col] = pd.to_datetime(df[col], errors='coerce')
 
-    for col in df.select_dtypes(include=['object']).columns:
-        df[col] = df[col].fillna('').astype(str).str.strip()
-        df[col] = df[col].replace('', None)
+    object_columns = df.select_dtypes(include=['object']).columns.tolist()
+    for col in object_columns:
+        try:
+            df[col] = df[col].fillna('').astype(str).str.strip()
+            df[col] = df[col].replace('', None)
+        except (AttributeError, TypeError):
+            pass
 
-    for col in df.select_dtypes(include=['number']).columns:
+    numeric_columns_list = df.select_dtypes(include=['number']).columns.tolist()
+    for col in numeric_columns_list:
         df[col] = df[col].fillna(0)
 
     return df

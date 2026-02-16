@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sports Cards Inventory</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Sports Cards Inventory Dashboard</h1>
+            <p class="subtitle">Analysis and Insights</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="overview">
+            <h2>Collection Overview</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Cards</h3>
+                    <p class="stat-value">{{ analysis.total_cards }}</p>
+                </div>
+
+                {% if analysis.card_attributes %}
+                <div class="stat-card">
+                    <h3>Rookie Cards</h3>
+                    <p class="stat-value">{{ analysis.card_attributes.rookie_cards }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Graded Cards</h3>
+                    <p class="stat-value">{{ analysis.card_attributes.graded_cards }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Numbered Cards</h3>
+                    <p class="stat-value">{{ analysis.card_attributes.numbered_cards }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+        {% if analysis.financial_metrics %}
+        <section class="financial">
+            <h2>Financial Overview</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Investment</h3>
+                    <p class="stat-value">${{ "%.2f"|format(analysis.financial_metrics.total_investment) }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Current Value</h3>
+                    <p class="stat-value">${{ "%.2f"|format(analysis.financial_metrics.total_current_value) }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Total Gain/Loss</h3>
+                    <p class="stat-value {% if analysis.financial_metrics.total_gain_loss >= 0 %}positive{% else %}negative{% endif %}">
+                        ${{ "%.2f"|format(analysis.financial_metrics.total_gain_loss) }}
+                    </p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Gain/Loss %</h3>
+                    <p class="stat-value {% if analysis.financial_metrics.gain_loss_percentage >= 0 %}positive{% else %}negative{% endif %}">
+                        {{ "%.2f"|format(analysis.financial_metrics.gain_loss_percentage) }}%
+                    </p>
+                </div>
+            </div>
+        </section>
+        {% endif %}
+
+        <section class="charts">
+            <h2>Visual Analysis</h2>
+            <div class="chart-grid">
+                <div class="chart-container">
+                    <div id="sport-chart"></div>
+                </div>
+                <div class="chart-container">
+                    <div id="brand-chart"></div>
+                </div>
+                <div class="chart-container">
+                    <div id="year-chart"></div>
+                </div>
+                <div class="chart-container">
+                    <div id="value-chart"></div>
+                </div>
+            </div>
+        </section>
+
+        {% if analysis.top_players_by_value %}
+        <section class="rankings">
+            <h2>Top Players by Value</h2>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Player</th>
+                        <th>Total Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for player in analysis.top_players_by_value[:10] %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ player[player.keys()|first] }}</td>
+                        <td>${{ "%.2f"|format(player.total_value) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+        {% endif %}
+
+        {% if analysis.top_players_by_gain %}
+        <section class="rankings">
+            <h2>Top Players by Gain/Loss</h2>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Player</th>
+                        <th>Investment</th>
+                        <th>Current Value</th>
+                        <th>Gain/Loss</th>
+                        <th>Gain/Loss %</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for player in analysis.top_players_by_gain[:10] %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ player[player.keys()|first] }}</td>
+                        <td>${{ "%.2f"|format(player[player.keys()|list|sort|select('match', '.*price.*')|first]) }}</td>
+                        <td>${{ "%.2f"|format(player[player.keys()|list|sort|select('match', '.*value.*')|first]) }}</td>
+                        <td class="{% if player.gain_loss >= 0 %}positive{% else %}negative{% endif %}">
+                            ${{ "%.2f"|format(player.gain_loss) }}
+                        </td>
+                        <td class="{% if player.gain_loss_pct >= 0 %}positive{% else %}negative{% endif %}">
+                            {{ "%.2f"|format(player.gain_loss_pct) }}%
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+        {% endif %}
+
+        {% if analysis.best_performing_brands %}
+        <section class="rankings">
+            <h2>Best Performing Brands</h2>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Brand</th>
+                        <th>Cards</th>
+                        <th>Investment</th>
+                        <th>Value</th>
+                        <th>Gain/Loss %</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for brand in analysis.best_performing_brands[:10] %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ brand[brand.keys()|first] }}</td>
+                        <td>{{ brand.card_count }}</td>
+                        <td>${{ "%.2f"|format(brand.total_investment) }}</td>
+                        <td>${{ "%.2f"|format(brand.total_value) }}</td>
+                        <td class="{% if brand.gain_loss_pct >= 0 %}positive{% else %}negative{% endif %}">
+                            {{ "%.2f"|format(brand.gain_loss_pct) }}%
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+        {% endif %}
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Sports Cards Inventory</p>
+        </div>
+    </footer>
+
+    <script>
+        fetch('/charts/sport')
+            .then(response => response.json())
+            .then(data => {
+                Plotly.newPlot('sport-chart', data.data, data.layout);
+            })
+            .catch(err => console.error('Error loading sport chart:', err));
+
+        fetch('/charts/brand')
+            .then(response => response.json())
+            .then(data => {
+                Plotly.newPlot('brand-chart', data.data, data.layout);
+            })
+            .catch(err => console.error('Error loading brand chart:', err));
+
+        fetch('/charts/year')
+            .then(response => response.json())
+            .then(data => {
+                Plotly.newPlot('year-chart', data.data, data.layout);
+            })
+            .catch(err => console.error('Error loading year chart:', err));
+
+        fetch('/charts/value-distribution')
+            .then(response => response.json())
+            .then(data => {
+                Plotly.newPlot('value-chart', data.data, data.layout);
+            })
+            .catch(err => console.error('Error loading value chart:', err));
+    </script>
+</body>
+</html>

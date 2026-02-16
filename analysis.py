@@ -121,7 +121,10 @@ def top_players_by_gain(df: pd.DataFrame, player_col: str, price_col: str,
     })
 
     player_stats['gain_loss'] = player_stats[value_col] - player_stats[price_col]
-    player_stats['gain_loss_pct'] = (player_stats['gain_loss'] / player_stats[price_col]) * 100
+    player_stats['gain_loss_pct'] = player_stats.apply(
+        lambda row: (row['gain_loss'] / row[price_col] * 100) if row[price_col] > 0 else 0.0,
+        axis=1
+    )
 
     player_stats = player_stats.sort_values(by='gain_loss', ascending=False).head(top_n)
 
@@ -143,7 +146,10 @@ def best_performing_brands(df: pd.DataFrame, brand_col: str, price_col: str,
 
     brand_stats.columns = ['total_investment', 'total_value', 'card_count']
     brand_stats['gain_loss'] = brand_stats['total_value'] - brand_stats['total_investment']
-    brand_stats['gain_loss_pct'] = (brand_stats['gain_loss'] / brand_stats['total_investment']) * 100
+    brand_stats['gain_loss_pct'] = brand_stats.apply(
+        lambda row: (row['gain_loss'] / row['total_investment'] * 100) if row['total_investment'] > 0 else 0.0,
+        axis=1
+    )
 
     brand_stats = brand_stats.sort_values(by='gain_loss_pct', ascending=False).head(top_n)
 
@@ -165,7 +171,10 @@ def best_performing_years(df: pd.DataFrame, year_col: str, price_col: str,
 
     year_stats.columns = ['total_investment', 'total_value', 'card_count']
     year_stats['gain_loss'] = year_stats['total_value'] - year_stats['total_investment']
-    year_stats['gain_loss_pct'] = (year_stats['gain_loss'] / year_stats['total_investment']) * 100
+    year_stats['gain_loss_pct'] = year_stats.apply(
+        lambda row: (row['gain_loss'] / row['total_investment'] * 100) if row['total_investment'] > 0 else 0.0,
+        axis=1
+    )
 
     year_stats = year_stats.sort_values(by='gain_loss_pct', ascending=False).head(top_n)
 

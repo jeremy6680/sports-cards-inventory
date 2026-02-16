@@ -34,7 +34,9 @@ def api_data():
         cleaned_df = clean_dataframe(df)
         column_mapping = get_column_mapping(cleaned_df)
         analysis = get_complete_analysis(cleaned_df, column_mapping)
-
+        for player in analysis.get('top_players_by_gain', []):
+            player['price_key'] = next((k for k in player.keys() if 'price' in k), None)
+            player['value_key'] = next((k for k in player.keys() if 'value' in k), None)
         return jsonify(analysis)
 
     except Exception as e:
@@ -176,4 +178,4 @@ def chart_value_distribution():
         return jsonify({'error': str(e)}), 500
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    app.run(debug=True, host='0.0.0.0', port=5001)

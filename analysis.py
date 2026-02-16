@@ -122,7 +122,7 @@ def top_players_by_gain(df: pd.DataFrame, player_col: str, price_col: str,
 
     player_stats['gain_loss'] = player_stats[value_col] - player_stats[price_col]
     player_stats['gain_loss_pct'] = player_stats.apply(
-        lambda row: (row['gain_loss'] / row[price_col] * 100) if row[price_col] > 0 else 0.0,
+        lambda row: (row['gain_loss'] / row[price_col] * 100) if pd.notna(row[price_col]) and float(row[price_col]) > 0 else 0.0,
         axis=1
     )
 

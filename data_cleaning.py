@@ -23,11 +23,18 @@ def clean_dataframe(df: pd.DataFrame) -> pd.DataFrame:
 
     df = df.copy()
 
+    # 1️⃣ Normalize column names
     df.columns = [normalize_column_name(str(col)) for col in df.columns]
 
-    numeric_columns = ['price', 'cost', 'value', 'current_value', 'purchase_price',
-                      'year', 'quantity', 'qty', 'count', 'number', 'serial_number']
+    # 2️⃣ REMOVE DUPLICATE COLUMNS (CRITICAL)
+    df = df.loc[:, ~df.columns.duplicated()]
 
+    numeric_columns = [
+        'price', 'cost', 'value', 'current_value', 'purchase_price',
+        'year', 'quantity', 'qty', 'count', 'number', 'serial_number'
+    ]
+
+    # 3️⃣ Numeric coercion
     for col in df.columns:
         if any(keyword in col for keyword in numeric_columns):
             df[col] = pd.to_numeric(df[col], errors='coerce')
@@ -50,6 +57,7 @@ def clean_dataframe(df: pd.DataFrame) -> pd.DataFrame:
         df[col] = df[col].fillna(0)
 
     return df
+
 
 def get_column_mapping(df: pd.DataFrame) -> dict:
     columns = df.columns.tolist()

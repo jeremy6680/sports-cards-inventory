@@ -1,11 +1,11 @@
 import gspread
 import pandas as pd
 import os
-from dotenv import load_dotenv
+
 from config import GOOGLE_SHEET_ID, GOOGLE_API_CREDENTIALS_FILE
 
-# Load environment variables from .env file
-load_dotenv()
+print("SHEET ID:", GOOGLE_SHEET_ID)
+print("CREDENTIALS FILE:", GOOGLE_API_CREDENTIALS_FILE)
 
 def load_data_from_google_sheet():
     """Loads data from the Google Sheet into a pandas DataFrame."""
@@ -14,10 +14,10 @@ def load_data_from_google_sheet():
         gc = gspread.service_account(filename=GOOGLE_API_CREDENTIALS_FILE)
 
         # Open the spreadsheet by ID
-        spreadsheet = gc.open_by_id(GOOGLE_SHEET_ID)
+        spreadsheet = gc.open_by_key(GOOGLE_SHEET_ID)
 
         # Select the first worksheet
-        worksheet = spreadsheet.worksheet("Feuille 1") # Assuming the sheet name is 'Feuille 1'
+        worksheet = spreadsheet.worksheet("Actuelles")
 
         # Get all records as a list of dictionaries
         records = worksheet.get_all_records()

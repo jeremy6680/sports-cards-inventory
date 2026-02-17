@@ -1,6 +1,27 @@
 import pandas as pd
 import re
-from typing import Optional
+from typing import Optional, Any
+
+# ---------------------------
+# Helper to parse numeric values
+# ---------------------------
+def parse_numeric(value: Any) -> Optional[float]:
+    if pd.isna(value):
+        return None
+    s = str(value).strip()
+    # Remove currency symbols and spaces
+    s = re.sub(r'[^\d,.-]', '', s)
+    # Replace non-breaking spaces
+    s = s.replace('\xa0', '')
+    # Handle European decimal comma
+    if s.count(',') == 1 and s.count('.') == 0:
+        s = s.replace(',', '.')
+    # Remove remaining thousands separators
+    s = s.replace(',', '')
+    try:
+        return float(s)
+    except ValueError:
+        return None
 
 def normalize_column_name(col_name: str) -> str:
     col_name = col_name.lower()
@@ -37,6 +58,11 @@ def clean_dataframe(df: pd.DataFrame) -> pd.DataFrame:
     # 3️⃣ Numeric coercion
     for col in df.columns:
         if any(keyword in col for keyword in numeric_columns):
+            df[col] = df[col].apply(parse_numeric)
+
+
+    for col in df.columns:
+        if any(keyword in col for keyword in numeric_columns):
             df[col] = pd.to_numeric(df[col], errors='coerce')
 
     date_columns = ['date', 'purchase_date', 'acquisition_date', 'created_at']
@@ -52,14 +78,23 @@ def clean_dataframe(df: pd.DataFrame) -> pd.DataFrame:
         except (AttributeError, TypeError):
             pass
 
-    numeric_columns_list = df.select_dtypes(include=['number']).columns.tolist()
-    for col in numeric_columns_list:
-        df[col] = df[col].fillna(0)
+    # Identify columns that should retain NaN if they failed numeric conversion (financial metrics)
+    # This relies on the normalized column names containing 'price' or 'value'
+    financial_cols_to_keep_nan = [
+        col for col in df.columns
+        if any(keyword in col for keyword in ['price', 'value', 'cost', 'current_value', 'purchase_price'])
+    ]
+
+    # Fill NaN values with 0 for numeric columns, *unless* they are identified as financial columns
+    for col in df.select_dtypes(include=['number']).columns:
+        if col not in financial_cols_to_keep_nan:
+            df[col] = df[col].fillna(0)
 
     return df
 
 
 def get_column_mapping(df: pd.DataFrame) -> dict:
+    # Use normalized column names (df.columns are already normalized)
     columns = df.columns.tolist()
     mapping = {
         'player': None,
@@ -84,9 +119,9 @@ def get_column_mapping(df: pd.DataFrame) -> dict:
             mapping['brand'] = col
         elif 'year' in col_lower or 'anne' in col_lower:
             mapping['year'] = col
-        elif 'price' in col_lower or 'cost' in col_lower or 'prix' in col_lower or 'cot' in col_lower:
+        elif 'price' in col_lower or 'cost' in col_lower or 'prix' in col_lower or 'cot' in col_lower or 'investment' in col_lower:
             mapping['price'] = col
-        elif 'value' in col_lower or 'valeur' in col_lower:
+        elif 'value' in col_lower or 'valeur' in col_lower or 'current_value' in col_lower:
             mapping['value'] = col
         elif 'rookie' in col_lower or 'recrue' in col_lower:
             mapping['rookie'] = col

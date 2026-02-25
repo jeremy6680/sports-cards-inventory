@@ -123,7 +123,7 @@ Clean and normalize raw Google Sheets data for analysis.
 
 ### Rankings
 
-- Top players by:
+- Top cards by:
   - total value
   - total investment
   - gain / loss
@@ -178,7 +178,7 @@ sports-cards-inventory/
 │
 ├── data/                 # Optional cached CSV / SQLite
 │
-└── AI_GUIDE.md           # ← this document
+└── PROJECT_OVERVIEW.md   # ← this document
 ```
 
 ## Design Rules (Important)

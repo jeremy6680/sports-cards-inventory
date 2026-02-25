@@ -33,7 +33,9 @@ sports-cards-inventory/
 ├── .env                      # Environment variables (not committed)
 ├── .env.example              # Example environment configuration
 │
+├── test_setup.py             # Setup verification script
 ├── PROJECT_OVERVIEW.md       # Detailed project documentation
+├── SETUP_GUIDE.md            # Quick setup guide
 └── README.md                 # This file
 ```
 
@@ -151,7 +153,7 @@ Once the application is running:
    - Collection overview statistics
    - Financial metrics
    - Interactive charts
-   - Top players rankings
+   - Top cards rankings
    - Best performing brands and years
 
 ## API Endpoints
@@ -159,7 +161,7 @@ Once the application is running:
 - `GET /` - Main dashboard
 - `GET /api/data` - JSON API for all analysis data
 - `GET /charts/sport` - Sports distribution chart
-- `GET /charts/brand` - Brand distribution chart
+- `GET /charts/player` - Player distribution chart
 - `GET /charts/year` - Year distribution chart
 - `GET /charts/value-distribution` - Value distribution histogram
 
@@ -179,8 +181,8 @@ Once the application is running:
 - Average, minimum, and maximum values
 
 ### Rankings
-- Top players by total value
-- Top players by gain/loss
+- Top cards by total value
+- Top cards by gain/loss
 - Best performing brands
 - Best performing years
 

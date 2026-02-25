@@ -25,6 +25,10 @@ def require_auth(f):
         return f(*args, **kwargs)
     return decorated
 
+@app.route('/health')
+def health():
+    return 'ok', 200
+
 @app.route('/')
 @require_auth
 def index():

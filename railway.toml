@@ -3,5 +3,5 @@ builder = "nixpacks"
 
 [deploy]
 startCommand = "gunicorn app:app"
-healthcheckPath = "/"
+healthcheckPath = "/health"
 restartPolicyType = "on_failure"

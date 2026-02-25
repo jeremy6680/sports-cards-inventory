@@ -1,17 +1,17 @@
 import gspread
 import pandas as pd
-import os
+import json
 
-from config import GOOGLE_SHEET_ID, GOOGLE_API_CREDENTIALS_FILE
-
-print("SHEET ID:", GOOGLE_SHEET_ID)
-print("CREDENTIALS FILE:", GOOGLE_API_CREDENTIALS_FILE)
+from config import GOOGLE_SHEET_ID, GOOGLE_API_CREDENTIALS_FILE, GOOGLE_API_CREDENTIALS_JSON
 
 def load_data_from_google_sheet():
     """Loads data from the Google Sheet into a pandas DataFrame."""
     try:
-        # Authenticate with Google
-        gc = gspread.service_account(filename=GOOGLE_API_CREDENTIALS_FILE)
+        # Authenticate with Google — prefer JSON env var (production), fall back to file (local)
+        if GOOGLE_API_CREDENTIALS_JSON:
+            gc = gspread.service_account_from_dict(json.loads(GOOGLE_API_CREDENTIALS_JSON))
+        else:
+            gc = gspread.service_account(filename=GOOGLE_API_CREDENTIALS_FILE)
 
         # Open the spreadsheet by ID
         spreadsheet = gc.open_by_key(GOOGLE_SHEET_ID)

@@ -1,14 +1,32 @@
-from flask import Flask, render_template, jsonify
+from flask import Flask, render_template, jsonify, request, Response
 import plotly
 import plotly.graph_objs as go
 import json
+import functools
+import os
 from data_loader import load_data_from_google_sheet
 from data_cleaning import clean_dataframe, get_column_mapping
 from analysis import get_complete_analysis
+from config import APP_USERNAME, APP_PASSWORD
 
 app = Flask(__name__)
 
+def require_auth(f):
+    @functools.wraps(f)
+    def decorated(*args, **kwargs):
+        if APP_USERNAME and APP_PASSWORD:
+            auth = request.authorization
+            if not auth or auth.username != APP_USERNAME or auth.password != APP_PASSWORD:
+                return Response(
+                    'Authentication required',
+                    401,
+                    {'WWW-Authenticate': 'Basic realm="Sports Cards Inventory"'}
+                )
+        return f(*args, **kwargs)
+    return decorated
+
 @app.route('/')
+@require_auth
 def index():
     try:
         df = load_data_from_google_sheet()
@@ -25,6 +43,7 @@ def index():
         return render_template('error.html', message=f"Error: {str(e)}")
 
 @app.route('/api/data')
+@require_auth
 def api_data():
     try:
         df = load_data_from_google_sheet()
@@ -43,6 +62,7 @@ def api_data():
         return jsonify({'error': str(e)}), 500
 
 @app.route('/charts/sport')
+@require_auth
 def chart_sport():
     try:
         df = load_data_from_google_sheet()
@@ -75,6 +95,7 @@ def chart_sport():
         return jsonify({'error': str(e)}), 500
 
 @app.route('/charts/player')
+@require_auth
 def chart_player():
     try:
         df = load_data_from_google_sheet()
@@ -109,6 +130,7 @@ def chart_player():
         return jsonify({'error': str(e)}), 500
 
 @app.route('/charts/year')
+@require_auth
 def chart_year():
     try:
         df = load_data_from_google_sheet()
@@ -145,6 +167,7 @@ def chart_year():
         return jsonify({'error': str(e)}), 500
 
 @app.route('/charts/value-distribution')
+@require_auth
 def chart_value_distribution():
     try:
         df = load_data_from_google_sheet()
@@ -190,6 +213,7 @@ def chart_value_distribution():
         return jsonify({'error': str(e)}), 500
 
 @app.route('/api/debug/top-values')
+@require_auth
 def debug_top_values():
     try:
         df = load_data_from_google_sheet()
@@ -223,4 +247,5 @@ def debug_top_values():
 
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5001)
+    debug = os.environ.get('FLASK_DEBUG', 'false').lower() == 'true'
+    app.run(debug=debug, host='0.0.0.0', port=5001)

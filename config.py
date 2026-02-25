@@ -1,7 +1,11 @@
 import os
 from dotenv import load_dotenv
 
-load_dotenv() 
+load_dotenv()
 
 GOOGLE_SHEET_ID = os.getenv("GOOGLE_SHEET_ID")
 GOOGLE_API_CREDENTIALS_FILE = os.getenv("GOOGLE_API_CREDENTIALS_FILE")
+GOOGLE_API_CREDENTIALS_JSON = os.getenv("GOOGLE_API_CREDENTIALS_JSON")
+
+APP_USERNAME = os.getenv("APP_USERNAME")
+APP_PASSWORD = os.getenv("APP_PASSWORD")

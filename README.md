@@ -2,6 +2,13 @@
 
 A Python-based web application for analyzing and visualizing a personal sports cards collection stored in Google Sheets.
 
+## Live Demo
+
+The app is deployed on Railway: https://web-production-5165a.up.railway.app/
+
+- **Username:** Jeremy
+- **Password:** sports-cards
+
 ## Features
 
 - **Google Sheets Integration**: Automatically loads inventory data from Google Sheets
@@ -90,6 +97,7 @@ GOOGLE_API_CREDENTIALS_FILE=/absolute/path/to/credentials.json
 ```
 
 To find your Google Sheet ID:
+
 - Open your Google Sheet
 - Look at the URL: `https://docs.google.com/spreadsheets/d/SHEET_ID_HERE/edit`
 - Copy the part between `/d/` and `/edit`
@@ -97,6 +105,7 @@ To find your Google Sheet ID:
 ### 4. Prepare Your Google Sheet
 
 Your Google Sheet should have a worksheet named "Actuelles" with columns for:
+
 - Player name
 - Sport
 - Brand
@@ -168,6 +177,7 @@ Once the application is running:
 ## Analysis Features
 
 ### Collection Metrics
+
 - Total number of cards
 - Breakdown by sport, brand, year
 - Rookie cards count
@@ -175,12 +185,14 @@ Once the application is running:
 - Numbered cards count
 
 ### Financial Metrics
+
 - Total investment
 - Total current value
 - Total gain/loss (absolute and percentage)
 - Average, minimum, and maximum values
 
 ### Rankings
+
 - Top cards by total value
 - Top cards by gain/loss
 - Best performing brands

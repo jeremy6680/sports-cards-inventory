@@ -52,7 +52,8 @@ def clean_dataframe(df: pd.DataFrame) -> pd.DataFrame:
 
     numeric_columns = [
         'price', 'cost', 'value', 'current_value', 'purchase_price',
-        'year', 'quantity', 'qty', 'count', 'number', 'serial_number'
+        'year', 'quantity', 'qty', 'count', 'number', 'serial_number',
+        'investiss', 'valeur', 'prix', 'tarif',
     ]
 
     # 3️⃣ Numeric coercion
@@ -82,7 +83,7 @@ def clean_dataframe(df: pd.DataFrame) -> pd.DataFrame:
     # This relies on the normalized column names containing 'price' or 'value'
     financial_cols_to_keep_nan = [
         col for col in df.columns
-        if any(keyword in col for keyword in ['price', 'value', 'cost', 'current_value', 'purchase_price'])
+        if any(keyword in col for keyword in ['price', 'value', 'cost', 'current_value', 'purchase_price', 'valeur', 'prix', 'investiss', 'tarif'])
     ]
 
     # Fill NaN values with 0 for numeric columns, *unless* they are identified as financial columns
@@ -111,26 +112,51 @@ def get_column_mapping(df: pd.DataFrame) -> dict:
 
     for col in columns:
         col_lower = col.lower()
-        if 'player' in col_lower or 'joueur' in col_lower or 'nom' in col_lower:
+        if mapping['player'] is None and ('player' in col_lower or 'joueur' in col_lower or 'nom' in col_lower):
             mapping['player'] = col
-        elif 'sport' in col_lower:
+        if mapping['sport'] is None and 'sport' in col_lower:
             mapping['sport'] = col
-        elif 'brand' in col_lower or 'marque' in col_lower:
+        if mapping['brand'] is None and ('brand' in col_lower or 'marque' in col_lower):
             mapping['brand'] = col
-        elif 'year' in col_lower or 'anne' in col_lower:
+        if mapping['year'] is None and ('year' in col_lower or 'anne' in col_lower):
             mapping['year'] = col
-        elif 'price' in col_lower or 'cost' in col_lower or 'prix' in col_lower or 'cot' in col_lower or 'investment' in col_lower:
-            mapping['price'] = col
-        elif 'value' in col_lower or 'valeur' in col_lower or 'current_value' in col_lower:
-            mapping['value'] = col
-        elif 'rookie' in col_lower or 'recrue' in col_lower:
+        if mapping['rookie'] is None and ('rookie' in col_lower or 'recrue' in col_lower):
             mapping['rookie'] = col
-        elif 'grad' in col_lower:
+        if mapping['graded'] is None and 'grad' in col_lower:
             mapping['graded'] = col
-        elif 'numb' in col_lower or 'numrot' in col_lower:
+        if mapping['numbered'] is None and ('numb' in col_lower or 'numrot' in col_lower):
             mapping['numbered'] = col
-        elif 'collection' in col_lower or 'set' in col_lower:
+        if mapping['collection'] is None and ('collection' in col_lower or 'set' in col_lower):
             mapping['collection'] = col
+
+    # Price/investment: prefer total investment column over individual purchase price,
+    # and exclude sale-related columns (prix_vente, prix_transaction).
+    price_priority = [
+        lambda c: 'investiss' in c,
+        lambda c: 'prix_dachat' in c or 'purchase' in c or 'prix_achat' in c,
+        lambda c: ('price' in c or 'cost' in c or 'prix' in c) and 'vente' not in c and 'transaction' not in c,
+    ]
+    for check in price_priority:
+        for col in columns:
+            if check(col.lower()):
+                mapping['price'] = col
+                break
+        if mapping['price']:
+            break
+
+    # Current value: prefer explicit valeur_usd/eur over generic valeur,
+    # and exclude plus_value (gain/loss) columns.
+    value_priority = [
+        lambda c: 'valeur_usd' in c or 'valeur_eur' in c or 'current_value' in c,
+        lambda c: ('valeur' in c or 'value' in c) and 'plus' not in c,
+    ]
+    for check in value_priority:
+        for col in columns:
+            if check(col.lower()):
+                mapping['value'] = col
+                break
+        if mapping['value']:
+            break
 
     return mapping
 

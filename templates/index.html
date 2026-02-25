@@ -153,10 +153,10 @@
               <td>{{ loop.index }}</td>
               <td>{{ player[player.keys()|first] }}</td>
               <td>
-                ${{ "%.2f"|format(player[price_key] if price_key else 0) }}
+                ${{ "%.2f"|format(player.investment or 0) }}
               </td>
               <td>
-                ${{ "%.2f"|format(player[value_key] if value_key else 0) }}
+                ${{ "%.2f"|format(player.current_value or 0) }}
               </td>
               <td
                 class="{% if player.gain_loss >= 0 %}positive{% else %}negative{% endif %}"

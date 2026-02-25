@@ -177,5 +177,38 @@ def chart_value_distribution():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
+@app.route('/api/debug/top-values')
+def debug_top_values():
+    try:
+        df = load_data_from_google_sheet()
+        if df is None or df.empty:
+            return jsonify({'error': 'No data'}), 500
+
+        cleaned_df = clean_dataframe(df)
+        column_mapping = get_column_mapping(cleaned_df)
+
+        if not column_mapping.get('value'):
+            return jsonify({'error': 'Value column not found'}), 404
+
+        value_col = column_mapping['value']
+        player_col = column_mapping.get('player')
+
+        top = (
+            cleaned_df[[col for col in [player_col, value_col] if col]]
+            .dropna(subset=[value_col])
+            .sort_values(value_col, ascending=False)
+            .head(10)
+        )
+
+        return jsonify({
+            'value_column': value_col,
+            'player_column': player_col,
+            'top_10': top.to_dict('records'),
+        })
+
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5002)
+    app.run(debug=True, host='0.0.0.0', port=5001)

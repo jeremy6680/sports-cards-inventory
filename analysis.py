@@ -128,7 +128,9 @@ def top_players_by_gain(df: pd.DataFrame, player_col: str, price_col: str,
 
     player_stats = player_stats.sort_values(by='gain_loss', ascending=False).head(top_n)
 
-    return player_stats.reset_index()
+    result = player_stats.reset_index()
+    result = result.rename(columns={price_col: 'investment', value_col: 'current_value'})
+    return result
 
 def best_performing_brands(df: pd.DataFrame, brand_col: str, price_col: str,
                            value_col: str, top_n: int = 10) -> pd.DataFrame:

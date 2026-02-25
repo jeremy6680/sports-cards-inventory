@@ -108,6 +108,8 @@ def get_column_mapping(df: pd.DataFrame) -> dict:
         'graded': None,
         'numbered': None,
         'collection': None,
+        'subset': None,
+        'card_number': None,
     }
 
     for col in columns:
@@ -128,6 +130,14 @@ def get_column_mapping(df: pd.DataFrame) -> dict:
             mapping['numbered'] = col
         if mapping['collection'] is None and ('collection' in col_lower or 'set' in col_lower):
             mapping['collection'] = col
+        if mapping['subset'] is None and ('subset' in col_lower or 'serie' in col_lower or
+                                          'parallel' in col_lower or 'parallele' in col_lower or
+                                          'variante' in col_lower or 'insert' in col_lower):
+            mapping['subset'] = col
+        if mapping['card_number'] is None and ('card_no' in col_lower or 'card_number' in col_lower or
+                                               'num_carte' in col_lower or
+                                               ('numero' in col_lower and 'numrot' not in col_lower)):
+            mapping['card_number'] = col
 
     # Price/investment: prefer total investment column over individual purchase price,
     # and exclude sale-related columns (prix_vente, prix_transaction).

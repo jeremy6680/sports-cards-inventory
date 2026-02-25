@@ -85,52 +85,75 @@ def count_card_attributes(df: pd.DataFrame, rookie_col: str = None,
 
     return counts
 
-def top_players_by_value(df: pd.DataFrame, player_col: str, value_col: str, top_n: int = 10) -> pd.DataFrame:
-    if df is None or df.empty or player_col not in df.columns or value_col not in df.columns:
+def top_cards_by_value(df: pd.DataFrame, value_col: str, player_col: str = None,
+                       brand_col: str = None, year_col: str = None,
+                       collection_col: str = None, subset_col: str = None,
+                       card_number_col: str = None, rookie_col: str = None,
+                       graded_col: str = None, top_n: int = 10) -> pd.DataFrame:
+    if df is None or df.empty or value_col not in df.columns:
         return pd.DataFrame()
 
-    player_stats = df.groupby(player_col).agg({
-        value_col: 'sum'
-    }).sort_values(by=value_col, ascending=False).head(top_n)
+    values = df[value_col].dropna()
+    q1 = values.quantile(0.25)
+    q3 = values.quantile(0.75)
+    iqr = q3 - q1
+    upper_bound = q3 + 3 * iqr
+    filtered_df = df[df[value_col] <= upper_bound]
 
-    player_stats.columns = ['total_value']
-    return player_stats.reset_index()
+    extra_cols = [player_col, collection_col, subset_col, card_number_col,
+                  rookie_col, graded_col, brand_col, year_col]
+    cols = [c for c in extra_cols + [value_col] if c and c in filtered_df.columns]
+    result = filtered_df[cols].dropna(subset=[value_col]).sort_values(value_col, ascending=False).head(top_n).copy()
 
-def top_players_by_investment(df: pd.DataFrame, player_col: str, price_col: str, top_n: int = 10) -> pd.DataFrame:
-    if df is None or df.empty or player_col not in df.columns or price_col not in df.columns:
+    rename_map = {value_col: 'value'}
+    for src, dst in [
+        (player_col, 'player_name'), (brand_col, 'brand'), (year_col, 'year'),
+        (collection_col, 'collection'), (subset_col, 'subset'),
+        (card_number_col, 'card_number'), (rookie_col, 'rookie'), (graded_col, 'graded'),
+    ]:
+        if src and src in result.columns:
+            rename_map[src] = dst
+
+    result = result.rename(columns=rename_map)
+    for key in ('player_name', 'brand', 'year', 'collection', 'subset', 'card_number', 'rookie', 'graded'):
+        if key not in result.columns:
+            result[key] = None
+
+    return result.reset_index(drop=True)
+
+def top_cards_by_gain(df: pd.DataFrame, price_col: str, value_col: str,
+                      player_col: str = None, brand_col: str = None,
+                      year_col: str = None, card_number_col: str = None,
+                      ascending: bool = False, top_n: int = 10) -> pd.DataFrame:
+    if df is None or df.empty or price_col not in df.columns or value_col not in df.columns:
         return pd.DataFrame()
 
-    player_stats = df.groupby(player_col).agg({
-        price_col: 'sum'
-    }).sort_values(by=price_col, ascending=False).head(top_n)
+    extra_cols = [player_col, brand_col, year_col, card_number_col]
+    cols = [c for c in extra_cols + [price_col, value_col] if c and c in df.columns]
+    result = df[cols].dropna(subset=[value_col, price_col]).copy()
 
-    player_stats.columns = ['total_investment']
-    return player_stats.reset_index()
-
-def top_players_by_gain(df: pd.DataFrame, player_col: str, price_col: str,
-                        value_col: str, top_n: int = 10) -> pd.DataFrame:
-    if df is None or df.empty:
-        return pd.DataFrame()
-
-    if player_col not in df.columns or price_col not in df.columns or value_col not in df.columns:
-        return pd.DataFrame()
-
-    player_stats = df.groupby(player_col).agg({
-        price_col: 'sum',
-        value_col: 'sum'
-    })
-
-    player_stats['gain_loss'] = player_stats[value_col] - player_stats[price_col]
-    player_stats['gain_loss_pct'] = player_stats.apply(
+    result['gain_loss'] = result[value_col] - result[price_col]
+    result['gain_loss_pct'] = result.apply(
         lambda row: (row['gain_loss'] / row[price_col] * 100) if pd.notna(row[price_col]) and float(row[price_col]) > 0 else 0.0,
         axis=1
     )
 
-    player_stats = player_stats.sort_values(by='gain_loss', ascending=False).head(top_n)
+    result = result.sort_values('gain_loss', ascending=ascending).head(top_n)
 
-    result = player_stats.reset_index()
-    result = result.rename(columns={price_col: 'investment', value_col: 'current_value'})
-    return result
+    rename_map = {price_col: 'investment', value_col: 'current_value'}
+    for src, dst in [
+        (player_col, 'player_name'), (brand_col, 'brand'),
+        (year_col, 'year'), (card_number_col, 'card_number'),
+    ]:
+        if src and src in result.columns:
+            rename_map[src] = dst
+
+    result = result.rename(columns=rename_map)
+    for key in ('player_name', 'brand', 'year', 'card_number'):
+        if key not in result.columns:
+            result[key] = None
+
+    return result.reset_index(drop=True)
 
 def best_performing_brands(df: pd.DataFrame, brand_col: str, price_col: str,
                            value_col: str, top_n: int = 10) -> pd.DataFrame:
@@ -210,17 +233,38 @@ def get_complete_analysis(df: pd.DataFrame, column_mapping: Dict[str, str]) -> D
     )
     analysis['card_attributes'] = attributes
 
-    if column_mapping.get('player') and column_mapping.get('value'):
-        top_players = top_players_by_value(df, column_mapping['player'], column_mapping['value'])
-        if not top_players.empty:
-            analysis['top_players_by_value'] = top_players.to_dict('records')
-
-    if column_mapping.get('player') and column_mapping.get('price') and column_mapping.get('value'):
-        top_gainers = top_players_by_gain(
-            df, column_mapping['player'], column_mapping['price'], column_mapping['value']
+    if column_mapping.get('value'):
+        top_cards = top_cards_by_value(
+            df,
+            column_mapping['value'],
+            player_col=column_mapping.get('player'),
+            brand_col=column_mapping.get('brand'),
+            year_col=column_mapping.get('year'),
+            collection_col=column_mapping.get('collection'),
+            subset_col=column_mapping.get('subset'),
+            card_number_col=column_mapping.get('card_number'),
+            rookie_col=column_mapping.get('rookie'),
+            graded_col=column_mapping.get('graded'),
         )
+        if not top_cards.empty:
+            analysis['top_cards_by_value'] = top_cards.to_dict('records')
+
+    if column_mapping.get('price') and column_mapping.get('value'):
+        gain_kwargs = dict(
+            player_col=column_mapping.get('player'),
+            brand_col=column_mapping.get('brand'),
+            year_col=column_mapping.get('year'),
+            card_number_col=column_mapping.get('card_number'),
+        )
+        top_gainers = top_cards_by_gain(df, column_mapping['price'], column_mapping['value'],
+                                        ascending=False, **gain_kwargs)
         if not top_gainers.empty:
-            analysis['top_players_by_gain'] = top_gainers.to_dict('records')
+            analysis['top_cards_by_gain'] = top_gainers.to_dict('records')
+
+        top_losers = top_cards_by_gain(df, column_mapping['price'], column_mapping['value'],
+                                       ascending=True, **gain_kwargs)
+        if not top_losers.empty:
+            analysis['bottom_cards_by_gain'] = top_losers.to_dict('records')
 
     if column_mapping.get('brand') and column_mapping.get('price') and column_mapping.get('value'):
         best_brands = best_performing_brands(

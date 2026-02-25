@@ -111,68 +111,98 @@
         </div>
       </section>
 
-      {% if analysis.top_players_by_value %}
+      {% if analysis.top_cards_by_value %}
       <section class="rankings">
-        <h2>Top Players by Value</h2>
+        <h2>Top Cards by Value</h2>
         <table class="data-table">
           <thead>
             <tr>
               <th>Rank</th>
               <th>Player</th>
-              <th>Total Value</th>
+              <th>Brand</th>
+              <th>Collection</th>
+              <th>Subset</th>
+              <th>Card #</th>
+              <th>Rookie</th>
+              <th>Grading</th>
+              <th>Current Value</th>
             </tr>
           </thead>
           <tbody>
-            {% for player in analysis.top_players_by_value[:10] %}
+            {% for card in analysis.top_cards_by_value %}
             <tr>
               <td>{{ loop.index }}</td>
-              <td>{{ player[player.keys()|first] }}</td>
-              <td>${{ "%.2f"|format(player.total_value) }}</td>
+              <td>{{ card.player_name or '—' }}</td>
+              <td>{{ card.brand or '—' }}</td>
+              <td>{{ card.collection or '—' }}</td>
+              <td>{{ card.subset or '—' }}</td>
+              <td>{{ card.card_number or '—' }}</td>
+              <td>{{ card.rookie or '—' }}</td>
+              <td>{{ card.graded or '—' }}</td>
+              <td>${{ "%.2f"|format(card.value) }}</td>
             </tr>
             {% endfor %}
           </tbody>
         </table>
       </section>
-      {% endif %} {% if analysis.top_players_by_gain %}
+      {% endif %} {% if analysis.top_cards_by_gain %}
       <section class="rankings">
-        <h2>Top Players by Gain/Loss</h2>
+        <h2>Top Cards by Gain/Loss</h2>
+        <div class="sort-controls">
+          <button class="sort-btn active" id="btn-gains" onclick="showGainLoss('gain')">&#9650; Biggest Gains</button>
+          <button class="sort-btn" id="btn-losses" onclick="showGainLoss('loss')">&#9660; Biggest Losses</button>
+        </div>
         <table class="data-table">
           <thead>
             <tr>
               <th>Rank</th>
               <th>Player</th>
+              <th>Brand</th>
+              <th>Year</th>
+              <th>Card #</th>
               <th>Investment</th>
               <th>Current Value</th>
               <th>Gain/Loss</th>
               <th>Gain/Loss %</th>
             </tr>
           </thead>
-          <tbody>
-            {% for player in analysis.top_players_by_gain[:10] %}
-            <tr>
-              <td>{{ loop.index }}</td>
-              <td>{{ player[player.keys()|first] }}</td>
-              <td>
-                ${{ "%.2f"|format(player.investment or 0) }}
-              </td>
-              <td>
-                ${{ "%.2f"|format(player.current_value or 0) }}
-              </td>
-              <td
-                class="{% if player.gain_loss >= 0 %}positive{% else %}negative{% endif %}"
-              >
-                ${{ "%.2f"|format(player.gain_loss) }}
-              </td>
-              <td
-                class="{% if player.gain_loss_pct >= 0 %}positive{% else %}negative{% endif %}"
-              >
-                {{ "%.2f"|format(player.gain_loss_pct) }}%
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
+          <tbody id="gain-loss-tbody"></tbody>
         </table>
       </section>
+
+      <script>
+        const gainLossDatasets = {
+          gain: {{ analysis.top_cards_by_gain | tojson }},
+          loss: {{ analysis.bottom_cards_by_gain | default([]) | tojson }}
+        };
+
+        function renderGainLossRows(data) {
+          const fmt = (v) => (v ?? 0).toFixed(2);
+          return data.map((card, i) => {
+            const gl = card.gain_loss ?? 0;
+            const cls = gl >= 0 ? 'positive' : 'negative';
+            return `<tr>
+              <td>${i + 1}</td>
+              <td>${card.player_name ?? '—'}</td>
+              <td>${card.brand ?? '—'}</td>
+              <td>${card.year ?? '—'}</td>
+              <td>${card.card_number ?? '—'}</td>
+              <td>$${fmt(card.investment)}</td>
+              <td>$${fmt(card.current_value)}</td>
+              <td class="${cls}">$${fmt(gl)}</td>
+              <td class="${cls}">${fmt(card.gain_loss_pct ?? 0)}%</td>
+            </tr>`;
+          }).join('');
+        }
+
+        function showGainLoss(mode) {
+          document.getElementById('btn-gains').classList.toggle('active', mode === 'gain');
+          document.getElementById('btn-losses').classList.toggle('active', mode === 'loss');
+          document.getElementById('gain-loss-tbody').innerHTML = renderGainLossRows(gainLossDatasets[mode]);
+        }
+
+        showGainLoss('gain');
+      </script>
       {% endif %} {% if analysis.best_performing_brands %}
       <section class="rankings">
         <h2>Best Performing Brands</h2>
@@ -222,12 +252,12 @@
         })
         .catch((err) => console.error("Error loading sport chart:", err));
 
-      fetch("/charts/brand")
+      fetch("/charts/player")
         .then((response) => response.json())
         .then((data) => {
           Plotly.newPlot("brand-chart", data.data, data.layout);
         })
-        .catch((err) => console.error("Error loading brand chart:", err));
+        .catch((err) => console.error("Error loading player chart:", err));
 
       fetch("/charts/year")
         .then((response) => response.json())

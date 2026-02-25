@@ -2,7 +2,8 @@
   "permissions": {
     "allow": [
       "Bash(source venv/bin/activate)",
-      "Bash(python3 -c \":*)"
+      "Bash(python3 -c \":*)",
+      "Bash(ls /Users/jeremymarchandeau/Code/personal/projects/sports-cards-inventory/*.py)"
     ]
   }
 }

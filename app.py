@@ -74,8 +74,8 @@ def chart_sport():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
-@app.route('/charts/brand')
-def chart_brand():
+@app.route('/charts/player')
+def chart_player():
     try:
         df = load_data_from_google_sheet()
         if df is None or df.empty:
@@ -84,21 +84,21 @@ def chart_brand():
         cleaned_df = clean_dataframe(df)
         column_mapping = get_column_mapping(cleaned_df)
 
-        if not column_mapping.get('brand'):
-            return jsonify({'error': 'Brand column not found'}), 404
+        if not column_mapping.get('player'):
+            return jsonify({'error': 'Player column not found'}), 404
 
-        brand_counts = cleaned_df[column_mapping['brand']].value_counts().head(10)
+        player_counts = cleaned_df[column_mapping['player']].value_counts().head(10)
 
         fig = go.Figure(data=[go.Bar(
-            x=brand_counts.values.tolist(),
-            y=brand_counts.index.tolist(),
+            x=player_counts.values.tolist(),
+            y=player_counts.index.tolist(),
             orientation='h'
         )])
 
         fig.update_layout(
-            title='Top 10 Brands',
+            title='Top 10 Players by Number of Cards',
             xaxis_title='Number of Cards',
-            yaxis_title='Brand',
+            yaxis_title='Player',
             height=500
         )
 
@@ -159,13 +159,25 @@ def chart_value_distribution():
 
         values = cleaned_df[column_mapping['value']].dropna()
 
+        # Filter extreme outliers using the IQR method (Q3 + 3*IQR threshold)
+        q1 = values.quantile(0.25)
+        q3 = values.quantile(0.75)
+        iqr = q3 - q1
+        upper_bound = q3 + 3 * iqr
+        filtered_values = values[values <= upper_bound]
+        excluded_count = len(values) - len(filtered_values)
+
+        title = 'Card Value Distribution'
+        if excluded_count > 0:
+            title += f' ({excluded_count} outlier{"s" if excluded_count > 1 else ""} excluded)'
+
         fig = go.Figure(data=[go.Histogram(
-            x=values,
+            x=filtered_values,
             nbinsx=30
         )])
 
         fig.update_layout(
-            title='Card Value Distribution',
+            title=title,
             xaxis_title='Value ($)',
             yaxis_title='Count',
             height=400

@@ -1,250 +1,201 @@
 # Sports Cards Inventory
 
-A Python-based web application for analyzing and visualizing a personal sports cards collection stored in Google Sheets.
+A personal dashboard to track and analyze a sports cards collection — powered by Python, Flask, and Google Sheets.
 
-## Live Demo
+![Python](https://img.shields.io/badge/Python-3.8+-blue?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3.x-black?logo=flask)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.x-38bdf8?logo=tailwindcss&logoColor=white)
+![Chart.js](https://img.shields.io/badge/Chart.js-4.x-FF6384?logo=chartdotjs&logoColor=white)
+![Deployed on Railway](https://img.shields.io/badge/Deployed_on-Railway-6366f1?logo=railway&logoColor=white)
 
-The app is deployed on Railway: https://web-production-5165a.up.railway.app/
+**[→ Live Demo](https://sports-cards-inventory.jeremymarchandeau.com/)** — Username: `demo` / Password: `demo`
 
-- **Username:** Jeremy
-- **Password:** sports-cards
+---
+
+## Overview
+
+Google Sheets acts as the single source of truth for the collection. The app loads the data, cleans and normalizes it with pandas, computes financial metrics and rankings, and displays everything on an interactive dashboard.
+
+No database required — just a Google Sheet and a service account.
+
+---
 
 ## Features
 
-- **Google Sheets Integration**: Automatically loads inventory data from Google Sheets
-- **Data Analysis**: Comprehensive statistical analysis using pandas
-- **Financial Tracking**: Monitor investment, current value, and gain/loss
-- **Interactive Visualizations**: Charts and graphs using Plotly
-- **Web Dashboard**: Clean, modern interface built with Flask
+- **Google Sheets integration** — loads data via the Sheets API using a service account
+- **Data cleaning pipeline** — normalizes column names (English/French), coerces types, handles missing values
+- **Financial tracking** — total investment, current value, gain/loss (absolute and %)
+- **Rankings** — top cards by value and by gain/loss
+- **Interactive charts** — sports distribution, top players, value distribution, year breakdown
+- **Collection stats** — rookie cards, graded cards, numbered cards
+- **Responsive dashboard** — built with Tailwind CSS and Chart.js
+
+---
+
+## Stack
+
+| Layer       | Technology                              |
+| ----------- | --------------------------------------- |
+| Backend     | Python 3, Flask, pandas, numpy, gspread |
+| Frontend    | Jinja2, Tailwind CSS, Chart.js          |
+| Data source | Google Sheets                           |
+| Auth        | HTTP Basic Auth (env vars)              |
+| Deployment  | Railway + gunicorn                      |
+
+---
 
 ## Project Structure
 
 ```
 sports-cards-inventory/
+├── app.py              # Flask app — routes, auth, chart endpoints
+├── data_loader.py      # Google Sheets → pandas DataFrame
+├── data_cleaning.py    # Column normalization, type coercion
+├── analysis.py         # Pure analysis functions (metrics, rankings)
+├── config.py           # Environment variable loading
 │
-├── app.py                    # Flask web application
-├── data_loader.py            # Google Sheets data loader
-├── data_cleaning.py          # Data normalization and cleaning
-├── analysis.py               # Statistical analysis functions
-├── config.py                 # Configuration management
+├── templates/
+│   ├── index.html      # Main dashboard
+│   └── error.html      # Error page
 │
-├── templates/                # HTML templates
-│   ├── index.html
-│   └── error.html
+├── static/css/
+│   ├── input.css       # Tailwind source
+│   └── output.css      # Compiled output (not committed)
 │
-├── static/                   # Static assets
-│   └── css/
-│       └── style.css
+├── tailwind.config.js
+├── package.json        # npm scripts: dev / build
+├── requirements.txt
 │
-├── requirements.txt          # Python dependencies
-├── .env                      # Environment variables (not committed)
-├── .env.example              # Example environment configuration
-│
-├── test_setup.py             # Setup verification script
-├── PROJECT_OVERVIEW.md       # Detailed project documentation
-├── SETUP_GUIDE.md            # Quick setup guide
-└── README.md                 # This file
+├── .env.example        # Environment variable template
+├── DECISIONS.md        # Architectural decisions log
+└── PROJECT_OVERVIEW.md # Architecture documentation
 ```
 
-## Prerequisites
+---
 
-- Python 3.8 or higher
-- Google Cloud Project with Sheets API enabled
-- Google Service Account with JSON credentials
-- Google Sheet with sports cards inventory
+## Getting Started
 
-## Setup
+### Prerequisites
 
-### 1. Install Dependencies
+- Python 3.8+
+- Node.js (for Tailwind CSS compilation)
+- A Google Cloud project with the Sheets API enabled
+- A Google service account with access to your sheet
+
+### 1. Clone the repository
 
 ```bash
+git clone https://github.com/jeremy6680/sports-cards-inventory.git
+cd sports-cards-inventory
+```
+
+### 2. Install Python dependencies
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. Configure Google Sheets API
+### 3. Install Node dependencies
+
+```bash
+npm install
+```
+
+### 4. Configure Google Sheets API
 
 1. Go to [Google Cloud Console](https://console.cloud.google.com/)
-2. Create a new project or select an existing one
-3. Enable the Google Sheets API
-4. Create a Service Account:
-   - Go to "IAM & Admin" > "Service Accounts"
-   - Click "Create Service Account"
-   - Give it a name and description
-   - Click "Create and Continue"
-   - Skip the optional steps
-   - Click "Done"
-5. Create credentials:
-   - Click on the service account you just created
-   - Go to the "Keys" tab
-   - Click "Add Key" > "Create New Key"
-   - Choose "JSON" format
-   - Save the JSON file securely
-6. Share your Google Sheet with the service account email
+2. Enable the **Google Sheets API**
+3. Create a **Service Account** and download its JSON credentials
+4. Share your Google Sheet with the service account email (Viewer access)
 
-### 3. Configure Environment Variables
-
-Copy the example environment file:
+### 5. Set up environment variables
 
 ```bash
 cp .env.example .env
 ```
 
-Edit `.env` and set your values:
+Edit `.env`:
 
 ```env
-GOOGLE_SHEET_ID=your_google_sheet_id_here
+GOOGLE_SHEET_ID=your_google_sheet_id
 GOOGLE_API_CREDENTIALS_FILE=/absolute/path/to/credentials.json
+APP_USERNAME=your_username
+APP_PASSWORD=your_password
 ```
 
-To find your Google Sheet ID:
+Your Sheet ID is the value between `/d/` and `/edit` in the Google Sheets URL.
 
-- Open your Google Sheet
-- Look at the URL: `https://docs.google.com/spreadsheets/d/SHEET_ID_HERE/edit`
-- Copy the part between `/d/` and `/edit`
-
-### 4. Prepare Your Google Sheet
-
-Your Google Sheet should have a worksheet named "Actuelles" with columns for:
-
-- Player name
-- Sport
-- Brand
-- Year
-- Price/Cost
-- Current Value
-- Rookie status
-- Graded status
-- Numbered status
-- Collection/Set
-
-The column names can be in any language, and the application will automatically map them.
-
-## Running the Application
-
-### Test Data Loading
-
-First, test if data loading works:
+### 6. Compile Tailwind CSS
 
 ```bash
-python data_loader.py
+npm run build
 ```
 
-### Test Data Cleaning
-
-Test the data cleaning pipeline:
-
-```bash
-python data_cleaning.py
-```
-
-### Test Analysis
-
-Test the statistical analysis:
-
-```bash
-python analysis.py
-```
-
-### Start the Web Application
+### 7. Run the app
 
 ```bash
 python app.py
 ```
 
-The application will be available at `http://localhost:5000`
+Visit: [http://localhost:5001](http://localhost:5001)
 
-## Usage
+---
 
-Once the application is running:
+## Local Development
 
-1. Visit `http://localhost:5000` in your web browser
-2. The dashboard will display:
-   - Collection overview statistics
-   - Financial metrics
-   - Interactive charts
-   - Top cards rankings
-   - Best performing brands and years
+```bash
+# Terminal 1 — Tailwind watch mode
+npm run dev
 
-## API Endpoints
+# Terminal 2 — Flask dev server
+source .venv/bin/activate
+python app.py
+```
 
-- `GET /` - Main dashboard
-- `GET /api/data` - JSON API for all analysis data
-- `GET /charts/sport` - Sports distribution chart
-- `GET /charts/player` - Player distribution chart
-- `GET /charts/year` - Year distribution chart
-- `GET /charts/value-distribution` - Value distribution histogram
+---
 
-## Analysis Features
+## Deployment (Railway)
 
-### Collection Metrics
+The app is deployed on [Railway](https://railway.app/). For production:
 
-- Total number of cards
-- Breakdown by sport, brand, year
-- Rookie cards count
-- Graded cards count
-- Numbered cards count
+- Set all env vars in the Railway dashboard (no `.env` file)
+- Use `GOOGLE_API_CREDENTIALS_JSON` (JSON string) instead of a file path
+- Tailwind is compiled at build time via `npm run build`
+- Flask is served with gunicorn: `gunicorn -w 4 -b 0.0.0.0:5000 app:app`
 
-### Financial Metrics
+---
 
-- Total investment
-- Total current value
-- Total gain/loss (absolute and percentage)
-- Average, minimum, and maximum values
+## Google Sheet Format
 
-### Rankings
+The worksheet must be named **`Actuelles`** and include columns for:
 
-- Top cards by total value
-- Top cards by gain/loss
-- Best performing brands
-- Best performing years
+| Data             | Accepted column names (EN / FR) |
+| ---------------- | ------------------------------- |
+| Player name      | Player, Joueur                  |
+| Sport            | Sport                           |
+| Brand            | Brand, Marque                   |
+| Year             | Year, Année                     |
+| Purchase price   | Price, Prix, Cost, Coût         |
+| Current value    | Value, Valeur                   |
+| Rookie card      | Rookie, Recrue                  |
+| Graded card      | Graded, Gradé                   |
+| Numbered card    | Numbered, Numéroté              |
+| Collection / Set | Collection, Set                 |
 
-## Troubleshooting
+Column names are detected automatically — no rigid order required.
 
-### "Failed to load data from Google Sheets"
-
-- Verify your Google Sheet ID is correct in `.env`
-- Check that the service account has access to the sheet
-- Ensure the credentials JSON file path is correct
-- Verify the worksheet name is "Actuelles"
-
-### "Column not found" errors
-
-- Check that your Google Sheet has the required columns
-- The application uses flexible column matching, but essential columns are needed:
-  - Player name
-  - Price/Cost
-  - Current Value
-
-### Module import errors
-
-- Ensure all dependencies are installed: `pip install -r requirements.txt`
-- Verify you're using Python 3.8 or higher
-
-## Development
-
-To extend the application:
-
-1. Add new analysis functions in `analysis.py`
-2. Create new visualization endpoints in `app.py`
-3. Update templates in `templates/` for new views
-4. Follow the design principles in `PROJECT_OVERVIEW.md`
+---
 
 ## Security Notes
 
-- Never commit `.env` file or credentials JSON to version control
-- Keep your service account credentials secure
-- The application is intended for personal use, not production deployment
-- No authentication is implemented by default
+- Never commit `.env` or `credentials.json`
+- Both are listed in `.gitignore`
+- This app is intended for personal use — no multi-user access management
+
+---
 
 ## License
 
-This is a personal project. Use it as you wish.
-
-## Future Enhancements
-
-- SQLite database backend for caching
-- Card value tracking over time
-- External price source integration
-- CSV/PDF export functionality
-- Write-back capabilities to Google Sheets
-- Streamlit alternative dashboard
+MIT — see [LICENSE](./LICENSE)

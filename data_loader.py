@@ -2,7 +2,8 @@ import gspread
 import pandas as pd
 import json
 
-from config import GOOGLE_SHEET_ID, GOOGLE_API_CREDENTIALS_FILE, GOOGLE_API_CREDENTIALS_JSON
+from config import GOOGLE_SHEET_ID, GOOGLE_API_CREDENTIALS_FILE, GOOGLE_API_CREDENTIALS_JSON, GOOGLE_SHEET_NAME
+
 
 def load_data_from_google_sheet():
     """Loads data from the Google Sheet into a pandas DataFrame."""
@@ -16,8 +17,8 @@ def load_data_from_google_sheet():
         # Open the spreadsheet by ID
         spreadsheet = gc.open_by_key(GOOGLE_SHEET_ID)
 
-        # Select the first worksheet
-        worksheet = spreadsheet.worksheet("Actuelles")
+        # Select the worksheet by name (configured via GOOGLE_SHEET_NAME env var)
+        worksheet = spreadsheet.worksheet(GOOGLE_SHEET_NAME)
 
         # Get all records as a list of dictionaries
         records = worksheet.get_all_records()

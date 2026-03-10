@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Base ── */
+body {
+  background-color: #F7F7F5;
+}
+
+/* ── Stat numbers use DM Mono ── */
+.stat-value {
+  font-family: 'DM Mono', monospace;
+}
+
+/* ── Navbar active link indicator ── */
+.nav-link.active {
+  color: #1A1A18;
+}
+.nav-link.active::after {
+  content: '';
+  display: block;
+  height: 2px;
+  background: #2563EB;
+  border-radius: 2px;
+  margin-top: 2px;
+}
+
+/* ── Table row hover ── */
+.data-row:hover td {
+  background-color: #F7F7F5;
+}
+
+/* ── Chart canvas max height ── */
+canvas {
+  max-height: 260px;
+}
+
+/* ── Tab panel visibility ── */
+.tab-panel {
+  display: none;
+}
+.tab-panel.active {
+  display: block;
+}
+
+/* ── Entrance animation ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-up {
+  animation: fadeUp 0.4s ease both;
+}
+.fade-up > *:nth-child(1) { animation-delay: 0.05s; }
+.fade-up > *:nth-child(2) { animation-delay: 0.10s; }
+.fade-up > *:nth-child(3) { animation-delay: 0.15s; }
+.fade-up > *:nth-child(4) { animation-delay: 0.20s; }

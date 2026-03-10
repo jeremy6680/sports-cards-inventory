@@ -3,10 +3,10 @@ nixPkgs = ["python311", "nodejs_20"]
 
 [phases.install]
 cmds = [
-    "pip install -r requirements.txt",
+    "python3.11 -m pip install -r requirements.txt",
     "npm install",
     "npm run build"
 ]
 
 [start]
-cmd = "gunicorn app:app"
+cmd = "python3.11 -m gunicorn app:app"

@@ -4,3 +4,9 @@ venv/
 *.pyc
 .env
 credentials.json
+
+# Tailwind compiled output (generated file — do not commit)
+static/css/output.css
+
+# Node
+node_modules/

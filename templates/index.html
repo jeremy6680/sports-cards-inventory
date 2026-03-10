@@ -3,275 +3,552 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sports Cards Inventory</title>
+    <title>Card Vault — Dashboard</title>
+
+    <!-- Compiled Tailwind CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/output.css') }}" />
+
+    <!-- Google Fonts: DM Sans (body) + DM Mono (numbers) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap"
       rel="stylesheet"
-      href="{{ url_for('static', filename='css/style.css') }}"
     />
-    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   </head>
-  <body>
-    <header>
-      <div class="container">
-        <h1>Sports Cards Inventory Dashboard</h1>
-        <p class="subtitle">Analysis and Insights</p>
+
+  <body class="font-sans text-ink antialiased">
+
+    <!-- ═══════════════════════════════════════════
+         TOP NAVBAR
+    ═══════════════════════════════════════════ -->
+    <header class="sticky top-0 z-50 bg-card border-b border-border">
+      <div class="max-w-screen-xl mx-auto px-6 h-14 flex items-center justify-between">
+
+        <!-- Logo -->
+        <div class="flex items-center gap-2">
+          <span class="text-accent font-mono text-lg font-medium tracking-tight">◈</span>
+          <span class="font-semibold text-sm tracking-wide uppercase">Card Vault</span>
+        </div>
+
+        <!-- Nav tabs -->
+        <nav class="hidden md:flex items-center gap-6 text-sm text-muted">
+          <a href="#overview"  class="nav-link active pb-0.5">Overview</a>
+          <a href="#financial" class="nav-link pb-0.5">Financials</a>
+          <a href="#charts"    class="nav-link pb-0.5">Charts</a>
+          <a href="#rankings"  class="nav-link pb-0.5">Rankings</a>
+        </nav>
+
+        <!-- Last updated badge -->
+        <div class="text-xs text-muted font-mono bg-surface border border-border rounded-full px-3 py-1">
+          Live data
+        </div>
+
       </div>
     </header>
 
-    <main class="container">
-      <section class="overview">
-        <h2>Collection Overview</h2>
-        <div class="stats-grid">
-          <div class="stat-card">
-            <h3>Total Cards</h3>
-            <p class="stat-value">{{ analysis.total_cards }}</p>
+
+    <!-- ═══════════════════════════════════════════
+         PAGE WRAPPER
+    ═══════════════════════════════════════════ -->
+    <main class="max-w-screen-xl mx-auto px-6 py-8 space-y-8">
+
+
+      <!-- ── SECTION: Overview ── -->
+      <section id="overview">
+
+        <h2 class="text-xs font-semibold uppercase tracking-widest text-muted mb-4">Collection Overview</h2>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 fade-up">
+
+          <!-- Total Cards -->
+          <div class="bg-card border border-border rounded-2xl p-5">
+            <p class="text-xs text-muted uppercase tracking-wider mb-1">Total Cards</p>
+            <p class="stat-value text-3xl font-medium text-ink">{{ analysis.total_cards }}</p>
           </div>
 
           {% if analysis.card_attributes %}
-          <div class="stat-card">
-            <h3>Rookie Cards</h3>
-            <p class="stat-value">
-              {{ analysis.card_attributes.rookie_cards }}
-            </p>
+          <!-- Rookie -->
+          <div class="bg-card border border-border rounded-2xl p-5">
+            <p class="text-xs text-muted uppercase tracking-wider mb-1">Rookies</p>
+            <p class="stat-value text-3xl font-medium text-ink">{{ analysis.card_attributes.rookie_cards }}</p>
           </div>
 
-          <div class="stat-card">
-            <h3>Graded Cards</h3>
-            <p class="stat-value">
-              {{ analysis.card_attributes.graded_cards }}
-            </p>
+          <!-- Graded -->
+          <div class="bg-card border border-border rounded-2xl p-5">
+            <p class="text-xs text-muted uppercase tracking-wider mb-1">Graded</p>
+            <p class="stat-value text-3xl font-medium text-ink">{{ analysis.card_attributes.graded_cards }}</p>
           </div>
 
-          <div class="stat-card">
-            <h3>Numbered Cards</h3>
-            <p class="stat-value">
-              {{ analysis.card_attributes.numbered_cards }}
-            </p>
+          <!-- Numbered -->
+          <div class="bg-card border border-border rounded-2xl p-5">
+            <p class="text-xs text-muted uppercase tracking-wider mb-1">Numbered</p>
+            <p class="stat-value text-3xl font-medium text-ink">{{ analysis.card_attributes.numbered_cards }}</p>
           </div>
           {% endif %}
+
         </div>
       </section>
 
+
+      <!-- ── SECTION: Financials ── -->
       {% if analysis.financial_metrics %}
-      <section class="financial">
-        <h2>Financial Overview</h2>
-        <div class="stats-grid">
-          <div class="stat-card">
-            <h3>Total Investment</h3>
-            <p class="stat-value">
+      <section id="financial">
+
+        <h2 class="text-xs font-semibold uppercase tracking-widest text-muted mb-4">Financial Overview</h2>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 fade-up">
+
+          <!-- Investment -->
+          <div class="bg-card border border-border rounded-2xl p-5">
+            <p class="text-xs text-muted uppercase tracking-wider mb-1">Total Investment</p>
+            <p class="stat-value text-3xl font-medium text-ink">
               ${{ "%.2f"|format(analysis.financial_metrics.total_investment) }}
             </p>
           </div>
 
-          <div class="stat-card">
-            <h3>Current Value</h3>
-            <p class="stat-value">
-              ${{ "%.2f"|format(analysis.financial_metrics.total_current_value)
-              }}
+          <!-- Current Value -->
+          <div class="bg-card border border-border rounded-2xl p-5">
+            <p class="text-xs text-muted uppercase tracking-wider mb-1">Current Value</p>
+            <p class="stat-value text-3xl font-medium text-ink">
+              ${{ "%.2f"|format(analysis.financial_metrics.total_current_value) }}
             </p>
           </div>
 
-          <div class="stat-card">
-            <h3>Total Gain/Loss</h3>
-            <p
-              class="stat-value {% if analysis.financial_metrics.total_gain_loss >= 0 %}positive{% else %}negative{% endif %}"
-            >
-              ${{ "%.2f"|format(analysis.financial_metrics.total_gain_loss) }}
+          <!-- Gain / Loss $ -->
+          <div class="bg-card border border-border rounded-2xl p-5">
+            <p class="text-xs text-muted uppercase tracking-wider mb-1">Gain / Loss</p>
+            <p class="stat-value text-3xl font-medium
+              {% if analysis.financial_metrics.total_gain_loss >= 0 %}text-gain{% else %}text-loss{% endif %}">
+              {% if analysis.financial_metrics.total_gain_loss >= 0 %}+{% endif %}${{ "%.2f"|format(analysis.financial_metrics.total_gain_loss) }}
             </p>
           </div>
 
-          <div class="stat-card">
-            <h3>Gain/Loss %</h3>
-            <p
-              class="stat-value {% if analysis.financial_metrics.gain_loss_percentage >= 0 %}positive{% else %}negative{% endif %}"
-            >
-              {{ "%.2f"|format(analysis.financial_metrics.gain_loss_percentage)
-              }}%
+          <!-- Gain / Loss % -->
+          <div class="bg-card border border-border rounded-2xl p-5">
+            <p class="text-xs text-muted uppercase tracking-wider mb-1">Return</p>
+            <p class="stat-value text-3xl font-medium
+              {% if analysis.financial_metrics.gain_loss_percentage >= 0 %}text-gain{% else %}text-loss{% endif %}">
+              {% if analysis.financial_metrics.gain_loss_percentage >= 0 %}+{% endif %}{{ "%.2f"|format(analysis.financial_metrics.gain_loss_percentage) }}%
             </p>
           </div>
+
         </div>
       </section>
       {% endif %}
 
-      <section class="charts">
-        <h2>Visual Analysis</h2>
-        <div class="chart-grid">
-          <div class="chart-container">
-            <div id="sport-chart"></div>
+
+      <!-- ── SECTION: Charts ── -->
+      <section id="charts">
+
+        <h2 class="text-xs font-semibold uppercase tracking-widest text-muted mb-4">Visual Analysis</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+          <!-- Sport distribution -->
+          <div class="bg-card border border-border rounded-2xl p-5">
+            <p class="text-sm font-medium mb-4">Cards by Sport</p>
+            <canvas id="chart-sport"></canvas>
           </div>
-          <div class="chart-container">
-            <div id="brand-chart"></div>
+
+          <!-- Top players by card count -->
+          <div class="bg-card border border-border rounded-2xl p-5">
+            <p class="text-sm font-medium mb-4">Top 10 Players by Number of Cards</p>
+            <canvas id="chart-player"></canvas>
           </div>
-          <div class="chart-container">
-            <div id="year-chart"></div>
+
+          <!-- Cards by year -->
+          <div class="bg-card border border-border rounded-2xl p-5">
+            <p class="text-sm font-medium mb-4">Cards by Year</p>
+            <canvas id="chart-year"></canvas>
           </div>
-          <div class="chart-container">
-            <div id="value-chart"></div>
+
+          <!-- Value distribution -->
+          <div class="bg-card border border-border rounded-2xl p-5">
+            <p class="text-sm font-medium mb-4">Card Value Distribution</p>
+            <canvas id="chart-value"></canvas>
           </div>
+
         </div>
       </section>
 
-      {% if analysis.top_cards_by_value %}
-      <section class="rankings">
-        <h2>Top Cards by Value</h2>
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Rank</th>
-              <th>Player</th>
-              <th>Brand</th>
-              <th>Collection</th>
-              <th>Subset</th>
-              <th>Card #</th>
-              <th>Rookie</th>
-              <th>Grading</th>
-              <th>Current Value</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for card in analysis.top_cards_by_value %}
-            <tr>
-              <td>{{ loop.index }}</td>
-              <td>{{ card.player_name or '—' }}</td>
-              <td>{{ card.brand or '—' }}</td>
-              <td>{{ card.collection or '—' }}</td>
-              <td>{{ card.subset or '—' }}</td>
-              <td>{{ card.card_number or '—' }}</td>
-              <td>{{ card.rookie or '—' }}</td>
-              <td>{{ card.graded or '—' }}</td>
-              <td>${{ "%.2f"|format(card.value) }}</td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </section>
-      {% endif %} {% if analysis.top_cards_by_gain %}
-      <section class="rankings">
-        <h2>Top Cards by Gain/Loss</h2>
-        <div class="sort-controls">
-          <button class="sort-btn active" id="btn-gains" onclick="showGainLoss('gain')">&#9650; Biggest Gains</button>
-          <button class="sort-btn" id="btn-losses" onclick="showGainLoss('loss')">&#9660; Biggest Losses</button>
+
+      <!-- ── SECTION: Rankings ── -->
+      <section id="rankings">
+
+        <h2 class="text-xs font-semibold uppercase tracking-widest text-muted mb-4">Rankings</h2>
+
+        <!-- Tab bar -->
+        <div class="flex gap-1 mb-4 bg-surface border border-border rounded-xl p-1 w-fit">
+          {% if analysis.top_cards_by_value %}
+          <button
+            class="tab-btn px-4 py-1.5 text-sm font-medium rounded-lg transition-colors bg-card text-ink shadow-sm"
+            data-tab="by-value">
+            Top by Value
+          </button>
+          {% endif %}
+
+          {% if analysis.top_cards_by_gain %}
+          <button
+            class="tab-btn px-4 py-1.5 text-sm font-medium rounded-lg transition-colors text-muted hover:text-ink"
+            data-tab="by-gain">
+            Top by Gain/Loss
+          </button>
+          {% endif %}
+
+          {% if analysis.best_performing_brands %}
+          <button
+            class="tab-btn px-4 py-1.5 text-sm font-medium rounded-lg transition-colors text-muted hover:text-ink"
+            data-tab="by-brand">
+            Best Brands
+          </button>
+          {% endif %}
         </div>
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Rank</th>
-              <th>Player</th>
-              <th>Brand</th>
-              <th>Year</th>
-              <th>Card #</th>
-              <th>Investment</th>
-              <th>Current Value</th>
-              <th>Gain/Loss</th>
-              <th>Gain/Loss %</th>
-            </tr>
-          </thead>
-          <tbody id="gain-loss-tbody"></tbody>
-        </table>
+
+
+        <!-- Tab: Top by Value -->
+        {% if analysis.top_cards_by_value %}
+        <div id="tab-by-value" class="tab-panel active bg-card border border-border rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b border-border bg-surface text-xs text-muted uppercase tracking-wider">
+                  <th class="px-4 py-3 text-left w-8">#</th>
+                  <th class="px-4 py-3 text-left">Player</th>
+                  <th class="px-4 py-3 text-left">Brand</th>
+                  <th class="px-4 py-3 text-left">Collection</th>
+                  <th class="px-4 py-3 text-left">Subset</th>
+                  <th class="px-4 py-3 text-left">Card #</th>
+                  <th class="px-4 py-3 text-left">Rookie</th>
+                  <th class="px-4 py-3 text-left">Grade</th>
+                  <th class="px-4 py-3 text-right">Value</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for card in analysis.top_cards_by_value %}
+                <tr class="data-row border-b border-border last:border-0 transition-colors">
+                  <td class="px-4 py-3 font-mono text-xs text-muted">{{ loop.index }}</td>
+                  <td class="px-4 py-3 font-medium">{{ card.player_name or '—' }}</td>
+                  <td class="px-4 py-3 text-muted">{{ card.brand or '—' }}</td>
+                  <td class="px-4 py-3 text-muted">{{ card.collection or '—' }}</td>
+                  <td class="px-4 py-3 text-muted">{{ card.subset or '—' }}</td>
+                  <td class="px-4 py-3 font-mono text-xs">{{ card.card_number or '—' }}</td>
+                  <td class="px-4 py-3">{{ card.rookie or '—' }}</td>
+                  <td class="px-4 py-3">{{ card.graded or '—' }}</td>
+                  <td class="px-4 py-3 font-mono text-right font-medium">${{ "%.2f"|format(card.value) }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {% endif %}
+
+
+        <!-- Tab: Top by Gain/Loss -->
+        {% if analysis.top_cards_by_gain %}
+        <div id="tab-by-gain" class="tab-panel bg-card border border-border rounded-2xl overflow-hidden">
+
+          <!-- Sub-toggle: Gains / Losses -->
+          <div class="flex gap-2 p-4 border-b border-border">
+            <button
+              id="btn-gains"
+              onclick="showGainLoss('gain')"
+              class="gain-toggle-btn active px-3 py-1 text-xs font-semibold rounded-lg bg-gain text-white transition-colors">
+              ▲ Biggest Gains
+            </button>
+            <button
+              id="btn-losses"
+              onclick="showGainLoss('loss')"
+              class="gain-toggle-btn px-3 py-1 text-xs font-semibold rounded-lg bg-surface text-muted border border-border transition-colors">
+              ▼ Biggest Losses
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b border-border bg-surface text-xs text-muted uppercase tracking-wider">
+                  <th class="px-4 py-3 text-left w-8">#</th>
+                  <th class="px-4 py-3 text-left">Player</th>
+                  <th class="px-4 py-3 text-left">Brand</th>
+                  <th class="px-4 py-3 text-left">Year</th>
+                  <th class="px-4 py-3 text-left">Card #</th>
+                  <th class="px-4 py-3 text-right">Investment</th>
+                  <th class="px-4 py-3 text-right">Current Value</th>
+                  <th class="px-4 py-3 text-right">Gain / Loss</th>
+                  <th class="px-4 py-3 text-right">Return</th>
+                </tr>
+              </thead>
+              <tbody id="gain-loss-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <script>
+          const gainLossDatasets = {
+            gain: {{ analysis.top_cards_by_gain | tojson }},
+            loss: {{ analysis.bottom_cards_by_gain | default([]) | tojson }}
+          };
+
+          function renderGainLossRows(data) {
+            const fmt = (v) => (+(v ?? 0)).toFixed(2);
+            return data.map((card, i) => {
+              const gl = card.gain_loss ?? 0;
+              const isPos = gl >= 0;
+              const colorCls = isPos ? 'text-green-600' : 'text-red-600';
+              const sign = isPos ? '+' : '';
+              return `<tr class="data-row border-b border-border last:border-0 transition-colors">
+                <td class="px-4 py-3 font-mono text-xs text-muted">${i + 1}</td>
+                <td class="px-4 py-3 font-medium">${card.player_name ?? '—'}</td>
+                <td class="px-4 py-3 text-muted">${card.brand ?? '—'}</td>
+                <td class="px-4 py-3 text-muted">${card.year ?? '—'}</td>
+                <td class="px-4 py-3 font-mono text-xs">${card.card_number ?? '—'}</td>
+                <td class="px-4 py-3 font-mono text-right">$${fmt(card.investment)}</td>
+                <td class="px-4 py-3 font-mono text-right">$${fmt(card.current_value)}</td>
+                <td class="px-4 py-3 font-mono text-right font-semibold ${colorCls}">${sign}$${fmt(gl)}</td>
+                <td class="px-4 py-3 font-mono text-right font-semibold ${colorCls}">${sign}${fmt(card.gain_loss_pct ?? 0)}%</td>
+              </tr>`;
+            }).join('');
+          }
+
+          function showGainLoss(mode) {
+            document.getElementById('btn-gains').className =
+              'gain-toggle-btn px-3 py-1 text-xs font-semibold rounded-lg transition-colors ' +
+              (mode === 'gain' ? 'bg-green-600 text-white' : 'bg-surface text-muted border border-border');
+            document.getElementById('btn-losses').className =
+              'gain-toggle-btn px-3 py-1 text-xs font-semibold rounded-lg transition-colors ' +
+              (mode === 'loss' ? 'bg-red-600 text-white' : 'bg-surface text-muted border border-border');
+            document.getElementById('gain-loss-tbody').innerHTML =
+              renderGainLossRows(gainLossDatasets[mode]);
+          }
+
+          showGainLoss('gain');
+        </script>
+        {% endif %}
+
+
+        <!-- Tab: Best Brands -->
+        {% if analysis.best_performing_brands %}
+        <div id="tab-by-brand" class="tab-panel bg-card border border-border rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b border-border bg-surface text-xs text-muted uppercase tracking-wider">
+                  <th class="px-4 py-3 text-left w-8">#</th>
+                  <th class="px-4 py-3 text-left">Brand</th>
+                  <th class="px-4 py-3 text-right">Cards</th>
+                  <th class="px-4 py-3 text-right">Investment</th>
+                  <th class="px-4 py-3 text-right">Value</th>
+                  <th class="px-4 py-3 text-right">Return</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for brand in analysis.best_performing_brands[:10] %}
+                <tr class="data-row border-b border-border last:border-0 transition-colors">
+                  <td class="px-4 py-3 font-mono text-xs text-muted">{{ loop.index }}</td>
+                  <td class="px-4 py-3 font-medium">{{ brand[brand.keys()|first] }}</td>
+                  <td class="px-4 py-3 font-mono text-right text-muted">{{ brand.card_count }}</td>
+                  <td class="px-4 py-3 font-mono text-right">${{ "%.2f"|format(brand.total_investment) }}</td>
+                  <td class="px-4 py-3 font-mono text-right">${{ "%.2f"|format(brand.total_value) }}</td>
+                  <td class="px-4 py-3 font-mono text-right font-semibold
+                    {% if brand.gain_loss_pct >= 0 %}text-gain{% else %}text-loss{% endif %}">
+                    {% if brand.gain_loss_pct >= 0 %}+{% endif %}{{ "%.2f"|format(brand.gain_loss_pct) }}%
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {% endif %}
+
       </section>
-
-      <script>
-        const gainLossDatasets = {
-          gain: {{ analysis.top_cards_by_gain | tojson }},
-          loss: {{ analysis.bottom_cards_by_gain | default([]) | tojson }}
-        };
-
-        function renderGainLossRows(data) {
-          const fmt = (v) => (v ?? 0).toFixed(2);
-          return data.map((card, i) => {
-            const gl = card.gain_loss ?? 0;
-            const cls = gl >= 0 ? 'positive' : 'negative';
-            return `<tr>
-              <td>${i + 1}</td>
-              <td>${card.player_name ?? '—'}</td>
-              <td>${card.brand ?? '—'}</td>
-              <td>${card.year ?? '—'}</td>
-              <td>${card.card_number ?? '—'}</td>
-              <td>$${fmt(card.investment)}</td>
-              <td>$${fmt(card.current_value)}</td>
-              <td class="${cls}">$${fmt(gl)}</td>
-              <td class="${cls}">${fmt(card.gain_loss_pct ?? 0)}%</td>
-            </tr>`;
-          }).join('');
-        }
-
-        function showGainLoss(mode) {
-          document.getElementById('btn-gains').classList.toggle('active', mode === 'gain');
-          document.getElementById('btn-losses').classList.toggle('active', mode === 'loss');
-          document.getElementById('gain-loss-tbody').innerHTML = renderGainLossRows(gainLossDatasets[mode]);
-        }
-
-        showGainLoss('gain');
-      </script>
-      {% endif %} {% if analysis.best_performing_brands %}
-      <section class="rankings">
-        <h2>Best Performing Brands</h2>
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Rank</th>
-              <th>Brand</th>
-              <th>Cards</th>
-              <th>Investment</th>
-              <th>Value</th>
-              <th>Gain/Loss %</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for brand in analysis.best_performing_brands[:10] %}
-            <tr>
-              <td>{{ loop.index }}</td>
-              <td>{{ brand[brand.keys()|first] }}</td>
-              <td>{{ brand.card_count }}</td>
-              <td>${{ "%.2f"|format(brand.total_investment) }}</td>
-              <td>${{ "%.2f"|format(brand.total_value) }}</td>
-              <td
-                class="{% if brand.gain_loss_pct >= 0 %}positive{% else %}negative{% endif %}"
-              >
-                {{ "%.2f"|format(brand.gain_loss_pct) }}%
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </section>
-      {% endif %}
     </main>
 
-    <footer>
-      <div class="container">
-        <p>&copy; 2024 Sports Cards Inventory</p>
+
+    <!-- ── FOOTER ── -->
+    <footer class="border-t border-border mt-12 py-6">
+      <div class="max-w-screen-xl mx-auto px-6 flex items-center justify-between text-xs text-muted font-mono">
+        <span>Card Vault</span>
+        <span>{{ analysis.total_cards }} cards in collection</span>
       </div>
     </footer>
 
+
+    <!-- ═══════════════════════════════════════════
+         JAVASCRIPT — Tabs + Charts
+    ═══════════════════════════════════════════ -->
     <script>
-      fetch("/charts/sport")
-        .then((response) => response.json())
-        .then((data) => {
-          Plotly.newPlot("sport-chart", data.data, data.layout);
-        })
-        .catch((err) => console.error("Error loading sport chart:", err));
+      /* ── Chart.js shared defaults ── */
+      Chart.defaults.font.family = "'DM Sans', sans-serif";
+      Chart.defaults.font.size   = 12;
+      Chart.defaults.color       = '#888884';
 
-      fetch("/charts/player")
-        .then((response) => response.json())
-        .then((data) => {
-          Plotly.newPlot("brand-chart", data.data, data.layout);
-        })
-        .catch((err) => console.error("Error loading player chart:", err));
+      const PALETTE = [
+        '#2563EB', '#0EA5E9', '#6366F1', '#8B5CF6',
+        '#EC4899', '#F59E0B', '#10B981', '#EF4444',
+        '#14B8A6', '#F97316',
+      ];
 
-      fetch("/charts/year")
-        .then((response) => response.json())
-        .then((data) => {
-          Plotly.newPlot("year-chart", data.data, data.layout);
-        })
-        .catch((err) => console.error("Error loading year chart:", err));
+      /* ── Tab switching ── */
+      const tabBtns   = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
 
-      fetch("/charts/value-distribution")
-        .then((response) => response.json())
-        .then((data) => {
-          Plotly.newPlot("value-chart", data.data, data.layout);
-        })
-        .catch((err) => console.error("Error loading value chart:", err));
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          // Reset all buttons
+          tabBtns.forEach(b => {
+            b.className = 'tab-btn px-4 py-1.5 text-sm font-medium rounded-lg transition-colors text-muted hover:text-ink';
+          });
+          // Activate clicked button
+          btn.className = 'tab-btn px-4 py-1.5 text-sm font-medium rounded-lg transition-colors bg-card text-ink shadow-sm';
+          // Show target panel
+          const target = btn.dataset.tab;
+          tabPanels.forEach(p => p.classList.remove('active'));
+          document.getElementById(`tab-${target}`)?.classList.add('active');
+        });
+      });
+
+      /* ── Smooth navbar scroll ── */
+      document.querySelectorAll('a[href^="#"]').forEach(link => {
+        link.addEventListener('click', e => {
+          e.preventDefault();
+          document.querySelector(link.getAttribute('href'))
+            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      /* ── Fetch + render chart helper ──
+         Passes Basic Auth credentials so the chart routes
+         don't return 401/404 when auth is enabled.
+      ── */
+      const AUTH_HEADER = 'Basic ' + btoa(
+        '{{ config["APP_USERNAME"] or "" }}:{{ config["APP_PASSWORD"] or "" }}'
+      );
+
+      async function renderChart(endpoint, canvasId, buildFn) {
+        try {
+          const res  = await fetch(endpoint, {
+            headers: { 'Authorization': AUTH_HEADER },
+          });
+          if (!res.ok) { console.warn(endpoint, res.status, res.statusText); return; }
+          const data = await res.json();
+          if (data.error) { console.warn(endpoint, data.error); return; }
+          const ctx = document.getElementById(canvasId)?.getContext('2d');
+          if (ctx) buildFn(ctx, data);
+        } catch (err) {
+          console.error('Chart error:', endpoint, err);
+        }
+      }
+
+      /* ── Sport chart (doughnut) ── */
+      renderChart('/charts/sport', 'chart-sport', (ctx, data) => {
+        // data = { labels: [...], datasets: [{ data: [...] }] }
+        new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: data.labels,
+            datasets: [{
+              data: data.datasets[0].data,
+              backgroundColor: PALETTE,
+              borderWidth: 2,
+              borderColor: '#fff',
+            }],
+          },
+          options: {
+            cutout: '65%',
+            plugins: { legend: { position: 'right', labels: { boxWidth: 10, padding: 12 } } },
+            animation: { animateRotate: true, duration: 600 },
+          },
+        });
+      });
+
+      /* ── Player chart (horizontal bar) ── */
+      renderChart('/charts/player', 'chart-player', (ctx, data) => {
+        // data = { labels: [...], datasets: [{ data: [...] }] }
+        new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: data.labels,
+            datasets: [{
+              data: data.datasets[0].data,
+              backgroundColor: PALETTE[0] + 'CC',
+              borderColor: PALETTE[0],
+              borderWidth: 1,
+              borderRadius: 4,
+            }],
+          },
+          options: {
+            indexAxis: 'y',
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { color: '#E8E8E4' }, ticks: { stepSize: 1 } },
+              y: { grid: { display: false } },
+            },
+            animation: { duration: 600 },
+          },
+        });
+      });
+
+      /* ── Year chart (line) ── */
+      renderChart('/charts/year', 'chart-year', (ctx, data) => {
+        // data = { labels: [...], datasets: [{ data: [...] }] }
+        new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: data.labels,
+            datasets: [{
+              data: data.datasets[0].data,
+              borderColor: PALETTE[0],
+              backgroundColor: PALETTE[0] + '18',
+              borderWidth: 2,
+              pointRadius: 4,
+              pointBackgroundColor: PALETTE[0],
+              fill: true,
+              tension: 0.3,
+            }],
+          },
+          options: {
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { color: '#E8E8E4' } },
+              y: { grid: { color: '#E8E8E4' }, beginAtZero: true },
+            },
+            animation: { duration: 600 },
+          },
+        });
+      });
+
+      /* ── Value distribution (bar histogram) ── */
+      renderChart('/charts/value-distribution', 'chart-value', (ctx, data) => {
+        // data = { labels: ['$0', '$10', ...], datasets: [{ data: [count, ...] }] }
+        new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: data.labels,
+            datasets: [{
+              data: data.datasets[0].data,
+              backgroundColor: PALETTE[2] + 'AA',
+              borderColor: PALETTE[2],
+              borderWidth: 1,
+              borderRadius: 3,
+            }],
+          },
+          options: {
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { display: false },
+              y: { grid: { color: '#E8E8E4' }, beginAtZero: true },
+            },
+            animation: { duration: 600 },
+          },
+        });
+      });
     </script>
+
   </body>
 </html>

@@ -132,6 +132,10 @@ def top_cards_by_gain(df: pd.DataFrame, price_col: str, value_col: str,
     cols = [c for c in extra_cols + [price_col, value_col] if c and c in df.columns]
     result = df[cols].dropna(subset=[value_col, price_col]).copy()
 
+    # Exclude cards with no purchase price — they would produce
+    # meaningless gain/loss figures (e.g. current_value - 0 = fake loss).
+    result = result[result[price_col] > 0]
+
     result['gain_loss'] = result[value_col] - result[price_col]
     result['gain_loss_pct'] = result.apply(
         lambda row: (row['gain_loss'] / row[price_col] * 100) if pd.notna(row[price_col]) and float(row[price_col]) > 0 else 0.0,

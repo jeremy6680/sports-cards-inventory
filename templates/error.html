@@ -1,34 +1,71 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Error - Sports Cards Inventory</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
-    <header>
-        <div class="container">
-            <h1>Sports Cards Inventory</h1>
-        </div>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Error — Card Vault</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"DM Sans"', 'sans-serif'],
+              mono: ['"DM Mono"', 'monospace'],
+            },
+            colors: {
+              surface: '#F7F7F5',
+              card:    '#FFFFFF',
+              border:  '#E8E8E4',
+              ink:     '#1A1A18',
+              muted:   '#888884',
+              accent:  '#2563EB',
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+
+  <body class="font-sans bg-surface text-ink antialiased min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <header class="bg-card border-b border-border">
+      <div class="max-w-screen-xl mx-auto px-6 h-14 flex items-center gap-2">
+        <span class="text-accent font-mono text-lg">◈</span>
+        <span class="font-semibold text-sm tracking-wide uppercase">Card Vault</span>
+      </div>
     </header>
 
-    <main class="container">
-        <section class="error-section">
-            <h2>Oops! Something went wrong</h2>
-            <div class="error-message">
-                <p>{{ message }}</p>
-            </div>
-            <div class="error-actions">
-                <a href="/" class="button">Try Again</a>
-            </div>
-        </section>
+    <!-- Error content -->
+    <main class="flex-1 flex items-center justify-center px-6 py-16">
+      <div class="bg-card border border-border rounded-2xl p-10 max-w-md w-full text-center">
+        <p class="font-mono text-xs text-muted uppercase tracking-widest mb-4">Error</p>
+        <h1 class="text-2xl font-semibold mb-3">Something went wrong</h1>
+        <p class="text-sm text-muted mb-8 leading-relaxed">{{ message }}</p>
+        <a
+          href="/"
+          class="inline-block bg-accent text-white text-sm font-semibold px-6 py-2.5 rounded-xl hover:opacity-90 transition-opacity"
+        >
+          Try again
+        </a>
+      </div>
     </main>
 
-    <footer>
-        <div class="container">
-            <p>&copy; 2024 Sports Cards Inventory</p>
-        </div>
+    <!-- Footer -->
+    <footer class="border-t border-border py-6">
+      <div class="max-w-screen-xl mx-auto px-6 text-xs text-muted font-mono text-center">
+        Card Vault
+      </div>
     </footer>
-</body>
+
+  </body>
 </html>

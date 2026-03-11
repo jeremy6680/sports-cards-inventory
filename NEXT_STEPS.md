@@ -46,13 +46,16 @@ The live demo runs on Railway: https://web-production-5165a.up.railway.app/
 
 ### 5. Improve the dashboard
 - [x] Fix "Top Cards by Value" (IQR filter removed — see DECISIONS.md)
-- [ ] Add "Top Cards by Gain/Loss" section (data exists, needs frontend display)
+- [x] Add "Top Cards by Gain/Loss" section (data exists, needs frontend display)
+  — done: Rankings section with Gains / Losses sub-toggle
 - [x] Add new analytics charts with real value
   — done: grading breakdown, investment by sport, ROI by venue, realised vs unrealised P&L
 - [x] Add insight text (dynamic summary sentence) under each chart
   — done: all 8 charts now have a dynamic insight paragraph below them
-- [ ] Replace "Top 10 by Brand" with "Top 10 Players by Number of Cards"
-- [ ] Add interactive card table (filterable/sortable, dedicated tab)
+- [x] Replace "Top 10 by Brand" with "Top 10 Players by Number of Cards"
+  — done: `/charts/player` route + horizontal bar chart
+- [x] Add interactive card table (filterable/sortable)
+  — done: Collection section with live search, sport/status filters, sortable columns, attribute badges
 - [ ] Review all chart routes in `app.py` for redundant Google Sheets calls
 
 ### 6. Performance
@@ -60,6 +63,9 @@ The live demo runs on Railway: https://web-production-5165a.up.railway.app/
   — currently every route triggers a fresh API call
 
 ### 7. Code quality
+- [ ] Fix Prettier reformatting `templates/index.html` on save
+  — workaround in place: `.prettierignore` excludes `templates/`
+  — proper fix: extract all JS from the template into `static/js/dashboard.js`
 - [ ] Add docstrings to all functions (English, following project standards)
 - [ ] Remove or consolidate debug routes (`/api/debug/top-values`)
 - [ ] Ensure all functions have proper type hints
@@ -82,3 +88,4 @@ The live demo runs on Railway: https://web-production-5165a.up.railway.app/
 - `credentials.json` is present locally and correctly excluded via `.gitignore` ✅
 - Production credentials are passed via the `GOOGLE_API_CREDENTIALS_JSON` env variable on Railway ✅
 - The app uses HTTP Basic Auth for all routes (username/password via env vars) ✅
+- `.prettierignore` added to exclude `templates/` — Prettier mangles Jinja2 `{{ }}` expressions and inline `<script>` blocks ✅

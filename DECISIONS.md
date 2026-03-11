@@ -7,76 +7,146 @@
 
 ## Decision Log
 
-### [2026-03-10] — Exclure les cartes sans prix d'achat des calculs gain/loss
+### [2026-03-11] — Extract dashboard JS into a dedicated static file
 
 **Context:**
-La vue "Biggest Losses" affichait une entrée aberrante à -$2977.46 correspondant à une carte dont le prix d'achat est à 0 (ou non renseigné). Le calcul `gain_loss = current_value - investment` produisait donc une perte fictive égale à la valeur actuelle de la carte.
+All JavaScript (Chart.js rendering, the interactive table IIFE, gain/loss toggle) lives
+inside a single `<script>` block in `templates/index.html`. Prettier, configured to
+format on save, reformats this block and corrupts it in two ways:
+1. It breaks Jinja2 expressions split across lines (e.g. `{{ "%.2f"|format(...)\n}}`).
+2. It reintroduces bugs in variable names containing special characters (e.g. `fmt€`).
 
 **Decision:**
-Dans `top_cards_by_gain()`, filtrer les lignes où `investment <= 0` avant tout calcul de gain/loss.
+Extract all JavaScript into `static/js/dashboard.js`. The template will only keep a
+small inline `<script>` to expose Jinja2 server-side values as `window.*` globals
+(e.g. `window.AUTH_HEADER`, `window.ANALYSIS_DATA`), which the external file consumes.
 
 **Rationale:**
-Une carte sans prix d'achat renseigné ne peut pas avoir de gain ou perte significatif. L'inclure fausse le classement et nuit à la lisibilité du dashboard.
+- Prettier no longer touches JS (it's outside the Jinja2 template).
+- The JS file can be linted and tested independently.
+- Cleaner separation of concerns: Jinja2 renders data, JS handles interactivity.
 
 **Alternatives considered:**
-- Remplacer les prix manquants par une valeur par défaut (ex. 0.01) — rejeté, car cela reste une donnée inventée
-- Afficher ces cartes avec un indicateur "prix manquant" — pertinent à terme, mais hors scope pour l'instant
+- Add `templates/` to `.prettierignore` — done as a short-term workaround, but doesn't
+  address the underlying architecture issue.
+- Disable Prettier format-on-save for `.html` files — fragile, not portable across
+  team members or editors.
 
 **Consequences:**
-Les cartes sans prix d'achat sont silencieusement exclues des classements gain/loss. À surveiller si des cartes légitimes se retrouvent exclues à tort (problème de data cleaning en amont).
+- `static/js/dashboard.js` becomes a required asset; must be included in Railway deploy.
+- The inline `<script>` in `index.html` is limited to `window.*` assignments only —
+  no logic, no Chart.js calls.
 
 ---
 
----
-
-### [2026-03-11] — Refactor data_cleaning.py : COLUMN_MAP statique + colonnes dérivées
+### [2026-03-11] — Expose AUTH_HEADER on window for cross-scope access
 
 **Context:**
-L'ancienne `get_column_mapping()` utilisait un heuristic matching fragile sur les noms de colonnes normalisés (ex. `'investiss' in col`). Cette approche provoquait plusieurs bugs silencieux :
-- `Prix d'achat ($)` et `Prix d'achat (€)` produisaient tous les deux `prix_dachat` après normalisation → la colonne EUR était silencieusement écrasée par la colonne USD via `df.loc[:, ~df.columns.duplicated()]`
-- `Plus-value estimée` → `plus_value_estimee` contient `value` → tentative de conversion numérique via keyword matching au lieu du parsing explicite
-- `count_card_attributes()` comptait `notna()` indépendamment de la valeur, incluant des cellules vides ou avec un tiret
+`AUTH_HEADER` was declared as `const` inside the main `<script>` block. The interactive
+table IIFE (async arrow function) ran in a separate execution context and could not
+access it, causing a `ReferenceError: AUTH_HEADER is not defined` at runtime.
+All `/charts/*` and `/api/cards` fetch calls were silently failing.
 
 **Decision:**
-1. Remplacer le heuristic matching par un `COLUMN_MAP` statique (dict `clé sémantique → nom normalisé exact`)
-2. Ajouter `_rename_colliding_columns()` pour résoudre les collisions $ / € avant la déduplication
-3. Parser les colonnes financières via une liste explicite, jamais via keyword matching
-4. Ajouter `_rename_colliding_columns()` qui renomme `prix_dachat` en `prix_dachat_usd` / `prix_dachat_eur`
-5. Ajouter des colonnes dérivées : `is_rookie` (bool), `is_graded` (bool), `is_numbered` (bool), `grader` (str), `grade_score` (float)
-6. Supprimer la ligne de totaux (dernière ligne du Google Sheet) en filtrant les lignes sans `joueur` ni `sport`
-7. Corriger `count_card_attributes()` pour utiliser `is_rookie`, `is_graded`, `is_numbered`
+Declare `window.AUTH_HEADER` instead of `const AUTH_HEADER` so it is accessible
+globally across all script blocks and async IIFEs on the page.
 
 **Rationale:**
-Un mapping explicite est déterministe, testable, et documenté. Si le nom d'une colonne change dans le sheet, on modifie une seule ligne dans `COLUMN_MAP`. Les colonnes dérivées enrichissent l'analyse sans ambiguïté sur la sémantique des données brutes.
+`const` declarations in a `<script>` block are scoped to that block's module-like
+context. `window.*` assignments are the standard pattern for sharing values between
+separate scripts in a non-module HTML page.
 
 **Alternatives considered:**
-- Garder le heuristic matching et corriger les cas au cas par cas — rejeté, trop fragile à long terme
-- Utiliser un schema de validation (Pandera, pydantic) — pertinent à terme, hors scope maintenant
+- Consolidate all scripts into one block — viable, but still fragile under Prettier.
+- Use `var` instead of `const` — `var` hoists to global scope, but is discouraged in
+  modern JS and unclear in intent.
 
 **Consequences:**
-- `get_column_mapping()` ne retourne plus `None` pour les clés connues dont la colonne existe dans le sheet
-- `app.py` et `analysis.py` n'ont pas besoin d'être modifiés : les alias `price` et `value` sont maintenus
-- Toute future colonne ajoutée au sheet doit être déclarée dans `COLUMN_MAP`
+`window.AUTH_HEADER` is now a global. Acceptable given this is a single-user,
+auth-protected internal dashboard with no untrusted third-party scripts.
 
 ---
 
-### [2026-03-11] — Suppression du filtre IQR dans top_cards_by_value()
+### [2026-03-11] — Rename `fmt€` variable to `fmtEur`
 
 **Context:**
-`top_cards_by_value()` appliquait un filtre outliers `Q3 + 3×IQR` avant de classer les cartes par valeur. Ce filtre excluait exactement les cartes à forte valeur (PSA 10 rookies, T206, etc.) qu'on veut précisément afficher.
+The render helper for EUR-formatted values was named `fmt€`. The `€` character in a JS
+identifier caused the Jinja2 template engine to misparse the line as an unterminated
+template expression, producing a `SyntaxError: Missing initializer in const declaration`
+that blocked the entire script block from executing.
 
 **Decision:**
-Supprimer le filtre IQR. Filtrer uniquement les lignes avec `valeur_eur > 0` et non nulles.
+Rename `fmt€` to `fmtEur` throughout `index.html`.
 
 **Rationale:**
-Le filtre IQR est pertinent pour un histogramme de distribution (éviter qu'une carte à $500 écrase la lisibilité). Il n'a aucun sens pour un classement Top N — le but est d'afficher les meilleures cartes, pas de les masquer.
+While `€` is technically valid in a JS identifier (Unicode letters are allowed), it
+triggers false positives in Jinja2's `{{ }}` scanner. Using ASCII-only identifiers
+inside `<script>` blocks in Jinja2 templates is the safe, portable choice.
 
 **Alternatives considered:**
-- Garder le filtre IQR uniquement pour `/charts/value-distribution` (histogramme) — retenu, ce route garde son filtre
-- Paramétrer le filtre IQR — rejeté, inutile dans ce contexte
+- Escape the character — not straightforward in this context.
+- Move JS out of the template — correct long-term solution, tracked in NEXT_STEPS.md.
 
 **Consequences:**
-Le Top 10 par valeur affiche maintenant les vraies meilleures cartes. Le filtre IQR reste en place dans `/charts/value-distribution` pour la lisibilité de l'histogramme.
+ASCII-only identifiers must be used in all `<script>` blocks inside Jinja2 templates.
+
+---
+
+### [2026-03-10] — Exclude cards with no purchase price from gain/loss calculations
+
+**Context:**
+The "Biggest Losses" view was displaying a spurious entry at -$2977.46 corresponding
+to a card whose purchase price is 0 (or not set). The calculation
+`gain_loss = current_value - investment` was producing a fictitious loss equal to the
+card's current value.
+
+**Decision:**
+In `top_cards_by_gain()`, filter out rows where `investment <= 0` before any
+gain/loss calculation.
+
+**Rationale:**
+A card with no recorded purchase price cannot have a meaningful gain or loss.
+Including it skews the ranking and reduces dashboard readability.
+
+**Alternatives considered:**
+- Replace missing prices with a default value (e.g. 0.01) — rejected, as this
+  introduces invented data.
+- Display these cards with a "missing price" indicator — relevant for the future,
+  but out of scope for now.
+
+**Consequences:**
+Cards without a purchase price are silently excluded from gain/loss rankings.
+Monitor in case legitimate cards are incorrectly excluded due to upstream data
+cleaning issues.
+
+---
+
+### [2026-02-16] — Keep config.py as a credential-free configuration layer
+
+**Context:**
+`config.py` originally contained hardcoded fallback values for `GOOGLE_SHEET_ID` and
+`GOOGLE_API_CREDENTIALS_FILE`, which exposed sensitive credentials in a committable file.
+
+**Decision:**
+Remove all hardcoded defaults from `config.py`. Environment variables must come
+exclusively from `.env` (local) or Railway env vars (production). If a variable is
+missing, the app fails explicitly.
+
+**Rationale:**
+`.env` is the single source of truth for credentials. `config.py` acts as a clean
+import layer — no secrets, no defaults. This keeps `config.py` safely committable
+while enforcing proper secret management.
+
+**Alternatives considered:**
+- Delete `config.py` entirely and use `os.getenv()` directly in `data_loader.py` —
+  rejected, as it would scatter env var access and risk leaking defaults into
+  application code.
+- Add `config.py` to `.gitignore` — rejected as unnecessarily complex; cleaner to
+  just strip the hardcoded values.
+
+**Consequences:**
+The app fails clearly if required env vars are missing. A `.env.example` template
+must be kept up to date for onboarding.
 
 ---
 

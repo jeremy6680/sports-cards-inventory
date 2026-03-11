@@ -62,6 +62,14 @@ def calculate_financial_metrics(df: pd.DataFrame, price_col: str, value_col: str
 
 def count_card_attributes(df: pd.DataFrame, rookie_col: str = None,
                           graded_col: str = None, numbered_col: str = None) -> Dict[str, int]:
+    """Count rookie, graded, and numbered cards using reliable boolean columns.
+
+    Prefers the derived boolean columns produced by clean_dataframe()
+    ('is_rookie', 'is_graded', 'is_numbered') over the raw string columns,
+    which would incorrectly count any non-null cell regardless of its value.
+
+    Falls back to the raw columns only when the boolean helpers are absent.
+    """
     counts = {
         'rookie_cards': 0,
         'graded_cards': 0,
@@ -71,17 +79,36 @@ def count_card_attributes(df: pd.DataFrame, rookie_col: str = None,
     if df is None or df.empty:
         return counts
 
-    if rookie_col and rookie_col in df.columns:
-        rookie_count = df[rookie_col].notna().sum()
-        counts['rookie_cards'] = int(float(rookie_count)) if pd.notna(rookie_count) else 0
+    # -- Rookie cards --
+    if 'is_rookie' in df.columns:
+        counts['rookie_cards'] = int(df['is_rookie'].sum())
+    elif rookie_col and rookie_col in df.columns:
+        # Fallback: count non-null, non-empty, non-dash values
+        counts['rookie_cards'] = int(
+            df[rookie_col].apply(
+                lambda v: bool(v) and str(v).strip() not in ('', '-', 'nan', 'None')
+            ).sum()
+        )
 
-    if graded_col and graded_col in df.columns:
-        graded_count = df[graded_col].notna().sum()
-        counts['graded_cards'] = int(float(graded_count)) if pd.notna(graded_count) else 0
+    # -- Graded cards --
+    if 'is_graded' in df.columns:
+        counts['graded_cards'] = int(df['is_graded'].sum())
+    elif graded_col and graded_col in df.columns:
+        counts['graded_cards'] = int(
+            df[graded_col].apply(
+                lambda v: bool(v) and str(v).strip().lower() not in ('', 'raw', '-', 'nan', 'None')
+            ).sum()
+        )
 
-    if numbered_col and numbered_col in df.columns:
-        numbered_count = df[numbered_col].notna().sum()
-        counts['numbered_cards'] = int(float(numbered_count)) if pd.notna(numbered_count) else 0
+    # -- Numbered cards --
+    if 'is_numbered' in df.columns:
+        counts['numbered_cards'] = int(df['is_numbered'].sum())
+    elif numbered_col and numbered_col in df.columns:
+        counts['numbered_cards'] = int(
+            df[numbered_col].apply(
+                lambda v: bool(v) and '/' in str(v)
+            ).sum()
+        )
 
     return counts
 
@@ -90,15 +117,17 @@ def top_cards_by_value(df: pd.DataFrame, value_col: str, player_col: str = None,
                        collection_col: str = None, subset_col: str = None,
                        card_number_col: str = None, rookie_col: str = None,
                        graded_col: str = None, top_n: int = 10) -> pd.DataFrame:
+    """Return the top N cards ranked by current market value.
+
+    No outlier filtering is applied — high-value cards (e.g. a PSA 10 rookie)
+    are exactly the ones we want to surface, not exclude.
+    The previous IQR-based filter was incorrectly removing legitimate high-value
+    cards. See DECISIONS.md for context.
+    """
     if df is None or df.empty or value_col not in df.columns:
         return pd.DataFrame()
 
-    values = df[value_col].dropna()
-    q1 = values.quantile(0.25)
-    q3 = values.quantile(0.75)
-    iqr = q3 - q1
-    upper_bound = q3 + 3 * iqr
-    filtered_df = df[df[value_col] <= upper_bound]
+    filtered_df = df[df[value_col].notna() & (df[value_col] > 0)]
 
     extra_cols = [player_col, collection_col, subset_col, card_number_col,
                   rookie_col, graded_col, brand_col, year_col]

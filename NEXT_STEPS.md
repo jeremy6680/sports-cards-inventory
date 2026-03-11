@@ -28,22 +28,29 @@ The live demo runs on Railway: https://web-production-5165a.up.railway.app/
 - [ ] Create `STRUCTURE.md` — annotated folder/file tree
 
 ### 3. Identify and fix data issues
-- [ ] Verify the `card_attributes` counters (rookie, graded, numbered)
-  — currently counting non-null values regardless of actual boolean/flag content
-- [ ] Investigate the `top_cards_by_value` outlier filtering
-  — the IQR method may be excluding legitimate high-value cards
-- [ ] Confirm `column_mapping` resolves correctly against actual sheet columns
-- [ ] Add a debug route or logging to inspect live column mapping
+- [x] Verify the `card_attributes` counters (rookie, graded, numbered)
+  — fixed: now uses `is_rookie`, `is_graded`, `is_numbered` boolean columns
+- [x] Investigate the `top_cards_by_value` outlier filtering
+  — fixed: IQR filter removed, high-value cards are no longer excluded
+- [x] Confirm `column_mapping` resolves correctly against actual sheet columns
+  — fixed: all 27 keys resolve correctly (verified via CLI)
+- [x] Add a debug route or logging to inspect live column mapping
+  — done: `python data_cleaning.py` prints full mapping + derived columns sample
 
 ### 4. Refactor data pipeline (step by step)
-- [ ] Rewrite `data_cleaning.py` with explicit, documented transformations
-- [ ] Rewrite `get_column_mapping()` to be config-driven (not hardcoded heuristics)
+- [x] Rewrite `data_cleaning.py` with explicit, documented transformations
+  — done: 9-step pipeline, all columns explicitly parsed
+- [x] Rewrite `get_column_mapping()` to be config-driven (not hardcoded heuristics)
+  — done: replaced with static `COLUMN_MAP` dict, zero heuristics
 - [ ] Add unit tests for cleaning and mapping functions
 
 ### 5. Improve the dashboard
-- [ ] Fix "Top Cards by Value" (currently affected by outlier filtering issue)
+- [x] Fix "Top Cards by Value" (IQR filter removed — see DECISIONS.md)
 - [ ] Add "Top Cards by Gain/Loss" section (data exists, needs frontend display)
+- [ ] Add new analytics charts with real value (grading breakdown, ROI by venue, P&L realized vs unrealized)
+- [ ] Add insight text (dynamic summary sentence) under each chart
 - [ ] Replace "Top 10 by Brand" with "Top 10 Players by Number of Cards"
+- [ ] Add interactive card table (filterable/sortable, dedicated tab)
 - [ ] Review all chart routes in `app.py` for redundant Google Sheets calls
 
 ### 6. Performance

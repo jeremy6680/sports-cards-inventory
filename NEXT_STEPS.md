@@ -47,8 +47,10 @@ The live demo runs on Railway: https://web-production-5165a.up.railway.app/
 ### 5. Improve the dashboard
 - [x] Fix "Top Cards by Value" (IQR filter removed — see DECISIONS.md)
 - [ ] Add "Top Cards by Gain/Loss" section (data exists, needs frontend display)
-- [ ] Add new analytics charts with real value (grading breakdown, ROI by venue, P&L realized vs unrealized)
-- [ ] Add insight text (dynamic summary sentence) under each chart
+- [x] Add new analytics charts with real value
+  — done: grading breakdown, investment by sport, ROI by venue, realised vs unrealised P&L
+- [x] Add insight text (dynamic summary sentence) under each chart
+  — done: all 8 charts now have a dynamic insight paragraph below them
 - [ ] Replace "Top 10 by Brand" with "Top 10 Players by Number of Cards"
 - [ ] Add interactive card table (filterable/sortable, dedicated tab)
 - [ ] Review all chart routes in `app.py` for redundant Google Sheets calls

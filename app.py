@@ -218,6 +218,205 @@ def chart_value_distribution():
         return jsonify({'error': str(e)}), 500
 
 
+@app.route('/charts/grading')
+@require_auth
+def chart_grading():
+    """
+    Doughnut — breakdown of cards by grading organisation + raw.
+    Uses the derived 'grader' column produced by clean_dataframe().
+    Returns: { labels, datasets, insight }
+    insight: human-readable summary sentence for the frontend.
+    """
+    try:
+        cleaned_df, _ = get_cleaned_data()
+
+        if 'grader' not in cleaned_df.columns:
+            return jsonify({'error': 'grader column not found'}), 404
+
+        # Replace None with 'Ungraded' for display
+        counts = (
+            cleaned_df['grader']
+            .fillna('Ungraded')
+            .value_counts()
+        )
+
+        total = int(counts.sum())
+        top_grader = counts.index[0]
+        top_count  = int(counts.iloc[0])
+        pct        = round(top_count / total * 100) if total else 0
+
+        # Separate graded vs raw for the insight
+        graded_count = int(cleaned_df.get('is_graded', cleaned_df['grader'].notna()).sum())
+
+        return jsonify({
+            'labels':   counts.index.tolist(),
+            'datasets': [{'data': counts.values.tolist()}],
+            'insight':  (
+                f"{graded_count} of {total} cards are professionally graded. "
+                f"{top_grader} is the most used grading service ({pct}\u00a0%)."
+            ),
+        })
+
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/charts/investment-by-sport')
+@require_auth
+def chart_investment_by_sport():
+    """
+    Doughnut — total EUR investment broken down by sport.
+    Returns: { labels, datasets, insight }
+    """
+    try:
+        cleaned_df, column_mapping = get_cleaned_data()
+
+        sport_col = column_mapping.get('sport')
+        price_col = column_mapping.get('price')  # 'investissement'
+
+        if not sport_col or not price_col:
+            return jsonify({'error': 'Required columns not found'}), 404
+
+        totals = (
+            cleaned_df
+            .groupby(sport_col)[price_col]
+            .sum()
+            .dropna()
+            .sort_values(ascending=False)
+        )
+
+        grand_total = float(totals.sum())
+        top_sport   = totals.index[0]
+        top_pct     = round(float(totals.iloc[0]) / grand_total * 100) if grand_total else 0
+
+        return jsonify({
+            'labels':   totals.index.tolist(),
+            'datasets': [{'data': [round(v, 2) for v in totals.values.tolist()]}],
+            'insight':  (
+                f"Total collection investment: \u20ac{grand_total:,.0f}. "
+                f"{top_sport} cards represent {top_pct}\u00a0% of the total invested."
+            ),
+        })
+
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/charts/roi-by-venue')
+@require_auth
+def chart_roi_by_venue():
+    """
+    Horizontal bar — average ROI (%) per purchase venue.
+    Only includes venues with at least 2 cards and a known investment.
+    Returns: { labels, datasets, insight }
+    """
+    try:
+        cleaned_df, column_mapping = get_cleaned_data()
+
+        venue_col = column_mapping.get('purchase_venue')  # 'lieu_achat'
+        price_col = column_mapping.get('price')           # 'investissement'
+        value_col = column_mapping.get('value')           # 'valeur_eur'
+
+        if not all([venue_col, price_col, value_col]):
+            return jsonify({'error': 'Required columns not found'}), 404
+
+        df = cleaned_df[[venue_col, price_col, value_col]].copy()
+        df = df.dropna(subset=[venue_col, price_col, value_col])
+        df = df[df[price_col] > 0]
+        df['roi'] = (df[value_col] - df[price_col]) / df[price_col] * 100
+
+        grouped = (
+            df.groupby(venue_col)
+            .agg(avg_roi=('roi', 'mean'), card_count=(price_col, 'count'))
+            .query('card_count >= 2')
+            .sort_values('avg_roi', ascending=True)  # ascending for horizontal bar readability
+        )
+
+        if grouped.empty:
+            return jsonify({'error': 'Not enough data per venue'}), 404
+
+        best_venue = grouped['avg_roi'].idxmax()
+        best_roi   = round(float(grouped.loc[best_venue, 'avg_roi']), 1)
+
+        return jsonify({
+            'labels':   grouped.index.tolist(),
+            'datasets': [{'data': [round(v, 1) for v in grouped['avg_roi'].tolist()]}],
+            'insight':  (
+                f"Best ROI by purchase venue: {best_venue} "
+                f"with an average return of {'+' if best_roi >= 0 else ''}{best_roi}\u00a0%."
+            ),
+        })
+
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/charts/pnl-status')
+@require_auth
+def chart_pnl_status():
+    """
+    Grouped bar — realised P&L (sold cards) vs unrealised P&L (held cards),
+    broken down by sport.
+    A card is considered sold when 'prix_transaction' has a numeric value > 0.
+    Returns: { labels, datasets, insight }
+    """
+    try:
+        cleaned_df, column_mapping = get_cleaned_data()
+
+        sport_col  = column_mapping.get('sport')
+        price_col  = column_mapping.get('price')   # investissement
+        value_col  = column_mapping.get('value')   # valeur_eur
+        sale_col   = column_mapping.get('sale_tx') # prix_transaction
+
+        if not all([sport_col, price_col, value_col, sale_col]):
+            return jsonify({'error': 'Required columns not found'}), 404
+
+        df = cleaned_df[[sport_col, price_col, value_col, sale_col]].copy()
+        df = df.dropna(subset=[sport_col, price_col])
+        df[price_col] = df[price_col].fillna(0)
+
+        # A card is "sold" when prix_transaction is a positive number
+        df['is_sold'] = df[sale_col].apply(
+            lambda v: isinstance(v, (int, float)) and v > 0
+        )
+
+        # Realised P&L: sold cards — gain = transaction price - investment
+        sold = df[df['is_sold']].copy()
+        sold['pnl'] = sold[sale_col] - sold[price_col]
+
+        # Unrealised P&L: held cards — gain = current value - investment
+        held = df[~df['is_sold']].copy()
+        held = held.dropna(subset=[value_col])
+        held['pnl'] = held[value_col] - held[price_col]
+
+        sports = sorted(df[sport_col].dropna().unique().tolist())
+
+        realised   = [round(float(sold[sold[sport_col] == s]['pnl'].sum()), 2) for s in sports]
+        unrealised = [round(float(held[held[sport_col] == s]['pnl'].sum()), 2) for s in sports]
+
+        total_realised   = round(sum(realised), 2)
+        total_unrealised = round(sum(unrealised), 2)
+        sold_count       = int(df['is_sold'].sum())
+        held_count       = int((~df['is_sold']).sum())
+
+        return jsonify({
+            'labels': sports,
+            'datasets': [
+                {'label': 'Realised P&L',   'data': realised},
+                {'label': 'Unrealised P&L', 'data': unrealised},
+            ],
+            'insight': (
+                f"{sold_count} cards sold (realised P&L: "
+                f"{'+'if total_realised >= 0 else ''}\u20ac{total_realised:,.0f}). "
+                f"{held_count} cards still held (unrealised: "
+                f"{'+'if total_unrealised >= 0 else ''}\u20ac{total_unrealised:,.0f})."
+            ),
+        })
+
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
 # ─────────────────────────────────────────────
 # Entry point
 # ─────────────────────────────────────────────

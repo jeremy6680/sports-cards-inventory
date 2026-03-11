@@ -417,6 +417,90 @@ def chart_pnl_status():
         return jsonify({'error': str(e)}), 500
 
 
+@app.route('/api/cards')
+@require_auth
+def api_cards():
+    """
+    Returns the full card collection as a JSON array for the interactive table.
+    Each object contains all display fields, pre-formatted for the frontend.
+    Fields with no value are returned as null.
+    """
+    try:
+        cleaned_df, column_mapping = get_cleaned_data()
+
+        col = column_mapping  # shorthand
+
+        def safe_get(row, key, default=None):
+            """Safely retrieve a mapped column value from a row."""
+            c = col.get(key)
+            if not c or c not in row.index:
+                return default
+            val = row[c]
+            # Treat pandas NA / NaN / None as null
+            try:
+                if val is None or (isinstance(val, float) and val != val):
+                    return default
+            except Exception:
+                pass
+            return val
+
+        cards = []
+        for _, row in cleaned_df.iterrows():
+            investment  = safe_get(row, 'price')   # investissement
+            value       = safe_get(row, 'value')   # valeur_eur
+            sale_tx     = safe_get(row, 'sale_tx') # prix_transaction
+
+            # Use sale price if card was sold, otherwise current value
+            effective_value = None
+            if isinstance(sale_tx, (int, float)) and sale_tx > 0:
+                effective_value = float(sale_tx)
+            elif isinstance(value, (int, float)):
+                effective_value = float(value)
+
+            gain_loss     = None
+            gain_loss_pct = None
+            if investment and investment > 0 and effective_value is not None:
+                gain_loss     = round(effective_value - float(investment), 2)
+                gain_loss_pct = round(gain_loss / float(investment) * 100, 1)
+
+            # Grade display: e.g. "PSA 10" or "Raw"
+            grader      = row.get('grader')      if 'grader'      in row.index else None
+            grade_score = row.get('grade_score') if 'grade_score' in row.index else None
+            if grader and grader not in ('Raw', 'Ungraded', None) and grade_score:
+                grade_display = f"{grader} {grade_score:.0f}"
+            elif grader:
+                grade_display = grader
+            else:
+                grade_display = None
+
+            # Numbered display: e.g. "47/65"
+            numbered_run = row.get('numbered_print_run') if 'numbered_print_run' in row.index else None
+
+            cards.append({
+                'player':       safe_get(row, 'player'),
+                'sport':        safe_get(row, 'sport'),
+                'brand':        safe_get(row, 'brand'),
+                'year':         safe_get(row, 'year'),
+                'collection':   safe_get(row, 'collection'),
+                'subset':       safe_get(row, 'subset'),
+                'card_number':  safe_get(row, 'card_number'),
+                'is_rookie':    bool(row.get('is_rookie'))   if 'is_rookie'   in row.index else False,
+                'is_numbered':  bool(row.get('is_numbered')) if 'is_numbered' in row.index else False,
+                'numbered_run': str(numbered_run) if numbered_run else None,
+                'grade':        grade_display,
+                'investment':   round(float(investment), 2)    if investment    is not None else None,
+                'value':        round(effective_value, 2)       if effective_value is not None else None,
+                'gain_loss':    gain_loss,
+                'gain_loss_pct': gain_loss_pct,
+                'is_sold':      isinstance(sale_tx, (int, float)) and sale_tx > 0,
+            })
+
+        return jsonify(cards)
+
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
 # ─────────────────────────────────────────────
 # Entry point
 # ─────────────────────────────────────────────

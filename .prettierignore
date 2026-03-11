@@ -1,0 +1,2 @@
+# Jinja2 templates — Prettier mangles {{ }} expressions and inline <script> blocks
+templates/

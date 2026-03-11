@@ -6,7 +6,10 @@
     <title>Card Vault — Dashboard</title>
 
     <!-- Compiled Tailwind CSS -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/output.css') }}" />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/output.css') }}"
+    />
 
     <!-- Google Fonts: DM Sans (body) + DM Mono (numbers) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -21,90 +24,113 @@
   </head>
 
   <body class="font-sans text-ink antialiased">
-
     <!-- ═══════════════════════════════════════════
          TOP NAVBAR
     ═══════════════════════════════════════════ -->
     <header class="sticky top-0 z-50 bg-card border-b border-border">
-      <div class="max-w-screen-xl mx-auto px-6 h-14 flex items-center justify-between">
-
+      <div
+        class="max-w-screen-xl mx-auto px-6 h-14 flex items-center justify-between"
+      >
         <!-- Logo -->
         <div class="flex items-center gap-2">
-          <span class="text-accent font-mono text-lg font-medium tracking-tight">◈</span>
-          <span class="font-semibold text-sm tracking-wide uppercase">Card Vault</span>
+          <span class="text-accent font-mono text-lg font-medium tracking-tight"
+            >◈</span
+          >
+          <span class="font-semibold text-sm tracking-wide uppercase"
+            >Card Vault</span
+          >
         </div>
 
         <!-- Nav tabs -->
         <nav class="hidden md:flex items-center gap-6 text-sm text-muted">
-          <a href="#overview"  class="nav-link active pb-0.5">Overview</a>
+          <a href="#overview" class="nav-link active pb-0.5">Overview</a>
           <a href="#financial" class="nav-link pb-0.5">Financials</a>
-          <a href="#charts"    class="nav-link pb-0.5">Charts</a>
-          <a href="#rankings"  class="nav-link pb-0.5">Rankings</a>
+          <a href="#charts" class="nav-link pb-0.5">Charts</a>
+          <a href="#rankings" class="nav-link pb-0.5">Rankings</a>
+          <a href="#collection" class="nav-link pb-0.5">Collection</a>
         </nav>
 
         <!-- Last updated badge -->
-        <div class="text-xs text-muted font-mono bg-surface border border-border rounded-full px-3 py-1">
+        <div
+          class="text-xs text-muted font-mono bg-surface border border-border rounded-full px-3 py-1"
+        >
           Live data
         </div>
-
       </div>
     </header>
-
 
     <!-- ═══════════════════════════════════════════
          PAGE WRAPPER
     ═══════════════════════════════════════════ -->
     <main class="max-w-screen-xl mx-auto px-6 py-8 space-y-8">
-
-
       <!-- ── SECTION: Overview ── -->
       <section id="overview">
-
-        <h2 class="text-xs font-semibold uppercase tracking-widest text-muted mb-4">Collection Overview</h2>
+        <h2
+          class="text-xs font-semibold uppercase tracking-widest text-muted mb-4"
+        >
+          Collection Overview
+        </h2>
 
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 fade-up">
-
           <!-- Total Cards -->
           <div class="bg-card border border-border rounded-2xl p-5">
-            <p class="text-xs text-muted uppercase tracking-wider mb-1">Total Cards</p>
-            <p class="stat-value text-3xl font-medium text-ink">{{ analysis.total_cards }}</p>
+            <p class="text-xs text-muted uppercase tracking-wider mb-1">
+              Total Cards
+            </p>
+            <p class="stat-value text-3xl font-medium text-ink">
+              {{ analysis.total_cards }}
+            </p>
           </div>
 
           {% if analysis.card_attributes %}
           <!-- Rookie -->
           <div class="bg-card border border-border rounded-2xl p-5">
-            <p class="text-xs text-muted uppercase tracking-wider mb-1">Rookies</p>
-            <p class="stat-value text-3xl font-medium text-ink">{{ analysis.card_attributes.rookie_cards }}</p>
+            <p class="text-xs text-muted uppercase tracking-wider mb-1">
+              Rookies
+            </p>
+            <p class="stat-value text-3xl font-medium text-ink">
+              {{ analysis.card_attributes.rookie_cards }}
+            </p>
           </div>
 
           <!-- Graded -->
           <div class="bg-card border border-border rounded-2xl p-5">
-            <p class="text-xs text-muted uppercase tracking-wider mb-1">Graded</p>
-            <p class="stat-value text-3xl font-medium text-ink">{{ analysis.card_attributes.graded_cards }}</p>
+            <p class="text-xs text-muted uppercase tracking-wider mb-1">
+              Graded
+            </p>
+            <p class="stat-value text-3xl font-medium text-ink">
+              {{ analysis.card_attributes.graded_cards }}
+            </p>
           </div>
 
           <!-- Numbered -->
           <div class="bg-card border border-border rounded-2xl p-5">
-            <p class="text-xs text-muted uppercase tracking-wider mb-1">Numbered</p>
-            <p class="stat-value text-3xl font-medium text-ink">{{ analysis.card_attributes.numbered_cards }}</p>
+            <p class="text-xs text-muted uppercase tracking-wider mb-1">
+              Numbered
+            </p>
+            <p class="stat-value text-3xl font-medium text-ink">
+              {{ analysis.card_attributes.numbered_cards }}
+            </p>
           </div>
           {% endif %}
-
         </div>
       </section>
-
 
       <!-- ── SECTION: Financials ── -->
       {% if analysis.financial_metrics %}
       <section id="financial">
-
-        <h2 class="text-xs font-semibold uppercase tracking-widest text-muted mb-4">Financial Overview</h2>
+        <h2
+          class="text-xs font-semibold uppercase tracking-widest text-muted mb-4"
+        >
+          Financial Overview
+        </h2>
 
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 fade-up">
-
           <!-- Investment -->
           <div class="bg-card border border-border rounded-2xl p-5">
-            <p class="text-xs text-muted uppercase tracking-wider mb-1">Total Investment</p>
+            <p class="text-xs text-muted uppercase tracking-wider mb-1">
+              Total Investment
+            </p>
             <p class="stat-value text-3xl font-medium text-ink">
               ${{ "%.2f"|format(analysis.financial_metrics.total_investment) }}
             </p>
@@ -112,142 +138,182 @@
 
           <!-- Current Value -->
           <div class="bg-card border border-border rounded-2xl p-5">
-            <p class="text-xs text-muted uppercase tracking-wider mb-1">Current Value</p>
+            <p class="text-xs text-muted uppercase tracking-wider mb-1">
+              Current Value
+            </p>
             <p class="stat-value text-3xl font-medium text-ink">
-              ${{ "%.2f"|format(analysis.financial_metrics.total_current_value) }}
+              ${{ "%.2f"|format(analysis.financial_metrics.total_current_value)
+              }}
             </p>
           </div>
 
           <!-- Gain / Loss $ -->
           <div class="bg-card border border-border rounded-2xl p-5">
-            <p class="text-xs text-muted uppercase tracking-wider mb-1">Gain / Loss</p>
-            <p class="stat-value text-3xl font-medium
-              {% if analysis.financial_metrics.total_gain_loss >= 0 %}text-gain{% else %}text-loss{% endif %}">
-              {% if analysis.financial_metrics.total_gain_loss >= 0 %}+{% endif %}${{ "%.2f"|format(analysis.financial_metrics.total_gain_loss) }}
+            <p class="text-xs text-muted uppercase tracking-wider mb-1">
+              Gain / Loss
+            </p>
+            <p
+              class="stat-value text-3xl font-medium {% if analysis.financial_metrics.total_gain_loss >= 0 %}text-gain{% else %}text-loss{% endif %}"
+            >
+              {% if analysis.financial_metrics.total_gain_loss >= 0 %}+{% endif
+              %}${{ "%.2f"|format(analysis.financial_metrics.total_gain_loss) }}
             </p>
           </div>
 
           <!-- Gain / Loss % -->
           <div class="bg-card border border-border rounded-2xl p-5">
-            <p class="text-xs text-muted uppercase tracking-wider mb-1">Return</p>
-            <p class="stat-value text-3xl font-medium
-              {% if analysis.financial_metrics.gain_loss_percentage >= 0 %}text-gain{% else %}text-loss{% endif %}">
-              {% if analysis.financial_metrics.gain_loss_percentage >= 0 %}+{% endif %}{{ "%.2f"|format(analysis.financial_metrics.gain_loss_percentage) }}%
+            <p class="text-xs text-muted uppercase tracking-wider mb-1">
+              Return
+            </p>
+            <p
+              class="stat-value text-3xl font-medium {% if analysis.financial_metrics.gain_loss_percentage >= 0 %}text-gain{% else %}text-loss{% endif %}"
+            >
+              {% if analysis.financial_metrics.gain_loss_percentage >= 0 %}+{%
+              endif %}{{
+              "%.2f"|format(analysis.financial_metrics.gain_loss_percentage) }}%
             </p>
           </div>
-
         </div>
       </section>
       {% endif %}
 
-
       <!-- ── SECTION: Charts ── -->
       <section id="charts">
-
-        <h2 class="text-xs font-semibold uppercase tracking-widest text-muted mb-4">Visual Analysis</h2>
+        <h2
+          class="text-xs font-semibold uppercase tracking-widest text-muted mb-4"
+        >
+          Visual Analysis
+        </h2>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
           <!-- Sport distribution -->
-          <div class="bg-card border border-border rounded-2xl p-5 flex flex-col gap-3">
+          <div
+            class="bg-card border border-border rounded-2xl p-5 flex flex-col gap-3"
+          >
             <p class="text-sm font-medium">Cards by Sport</p>
             <canvas id="chart-sport"></canvas>
             <p id="insight-sport" class="text-xs text-muted italic mt-1"></p>
           </div>
 
           <!-- Investment by sport -->
-          <div class="bg-card border border-border rounded-2xl p-5 flex flex-col gap-3">
+          <div
+            class="bg-card border border-border rounded-2xl p-5 flex flex-col gap-3"
+          >
             <p class="text-sm font-medium">Investment by Sport</p>
             <canvas id="chart-investment-sport"></canvas>
-            <p id="insight-investment-sport" class="text-xs text-muted italic mt-1"></p>
+            <p
+              id="insight-investment-sport"
+              class="text-xs text-muted italic mt-1"
+            ></p>
           </div>
 
           <!-- Top players by card count -->
-          <div class="bg-card border border-border rounded-2xl p-5 flex flex-col gap-3">
+          <div
+            class="bg-card border border-border rounded-2xl p-5 flex flex-col gap-3"
+          >
             <p class="text-sm font-medium">Top 10 Players by Number of Cards</p>
             <canvas id="chart-player"></canvas>
             <p id="insight-player" class="text-xs text-muted italic mt-1"></p>
           </div>
 
           <!-- Grading breakdown -->
-          <div class="bg-card border border-border rounded-2xl p-5 flex flex-col gap-3">
+          <div
+            class="bg-card border border-border rounded-2xl p-5 flex flex-col gap-3"
+          >
             <p class="text-sm font-medium">Grading Breakdown</p>
             <canvas id="chart-grading"></canvas>
             <p id="insight-grading" class="text-xs text-muted italic mt-1"></p>
           </div>
 
           <!-- Cards by year -->
-          <div class="bg-card border border-border rounded-2xl p-5 flex flex-col gap-3">
+          <div
+            class="bg-card border border-border rounded-2xl p-5 flex flex-col gap-3"
+          >
             <p class="text-sm font-medium">Cards by Release Year</p>
             <canvas id="chart-year"></canvas>
             <p id="insight-year" class="text-xs text-muted italic mt-1"></p>
           </div>
 
           <!-- Value distribution -->
-          <div class="bg-card border border-border rounded-2xl p-5 flex flex-col gap-3">
+          <div
+            class="bg-card border border-border rounded-2xl p-5 flex flex-col gap-3"
+          >
             <p class="text-sm font-medium">Card Value Distribution</p>
             <canvas id="chart-value"></canvas>
             <p id="insight-value" class="text-xs text-muted italic mt-1"></p>
           </div>
 
           <!-- ROI by purchase venue -->
-          <div class="bg-card border border-border rounded-2xl p-5 flex flex-col gap-3">
+          <div
+            class="bg-card border border-border rounded-2xl p-5 flex flex-col gap-3"
+          >
             <p class="text-sm font-medium">Average ROI by Purchase Venue</p>
             <canvas id="chart-roi-venue"></canvas>
-            <p id="insight-roi-venue" class="text-xs text-muted italic mt-1"></p>
+            <p
+              id="insight-roi-venue"
+              class="text-xs text-muted italic mt-1"
+            ></p>
           </div>
 
           <!-- Realised vs Unrealised P&L -->
-          <div class="bg-card border border-border rounded-2xl p-5 flex flex-col gap-3">
+          <div
+            class="bg-card border border-border rounded-2xl p-5 flex flex-col gap-3"
+          >
             <p class="text-sm font-medium">Realised vs Unrealised P&amp;L</p>
             <canvas id="chart-pnl"></canvas>
             <p id="insight-pnl" class="text-xs text-muted italic mt-1"></p>
           </div>
-
         </div>
       </section>
 
-
       <!-- ── SECTION: Rankings ── -->
       <section id="rankings">
-
-        <h2 class="text-xs font-semibold uppercase tracking-widest text-muted mb-4">Rankings</h2>
+        <h2
+          class="text-xs font-semibold uppercase tracking-widest text-muted mb-4"
+        >
+          Rankings
+        </h2>
 
         <!-- Tab bar -->
-        <div class="flex gap-1 mb-4 bg-surface border border-border rounded-xl p-1 w-fit">
+        <div
+          class="flex gap-1 mb-4 bg-surface border border-border rounded-xl p-1 w-fit"
+        >
           {% if analysis.top_cards_by_value %}
           <button
             class="tab-btn px-4 py-1.5 text-sm font-medium rounded-lg transition-colors bg-card text-ink shadow-sm"
-            data-tab="by-value">
+            data-tab="by-value"
+          >
             Top by Value
           </button>
-          {% endif %}
-
-          {% if analysis.top_cards_by_gain %}
+          {% endif %} {% if analysis.top_cards_by_gain %}
           <button
             class="tab-btn px-4 py-1.5 text-sm font-medium rounded-lg transition-colors text-muted hover:text-ink"
-            data-tab="by-gain">
+            data-tab="by-gain"
+          >
             Top by Gain/Loss
           </button>
-          {% endif %}
-
-          {% if analysis.best_performing_brands %}
+          {% endif %} {% if analysis.best_performing_brands %}
           <button
             class="tab-btn px-4 py-1.5 text-sm font-medium rounded-lg transition-colors text-muted hover:text-ink"
-            data-tab="by-brand">
+            data-tab="by-brand"
+          >
             Best Brands
           </button>
           {% endif %}
         </div>
 
-
         <!-- Tab: Top by Value -->
         {% if analysis.top_cards_by_value %}
-        <div id="tab-by-value" class="tab-panel active bg-card border border-border rounded-2xl overflow-hidden">
+        <div
+          id="tab-by-value"
+          class="tab-panel active bg-card border border-border rounded-2xl overflow-hidden"
+        >
           <div class="overflow-x-auto">
             <table class="w-full text-sm">
               <thead>
-                <tr class="border-b border-border bg-surface text-xs text-muted uppercase tracking-wider">
+                <tr
+                  class="border-b border-border bg-surface text-xs text-muted uppercase tracking-wider"
+                >
                   <th class="px-4 py-3 text-left w-8">#</th>
                   <th class="px-4 py-3 text-left">Player</th>
                   <th class="px-4 py-3 text-left">Brand</th>
@@ -261,16 +327,28 @@
               </thead>
               <tbody>
                 {% for card in analysis.top_cards_by_value %}
-                <tr class="data-row border-b border-border last:border-0 transition-colors">
-                  <td class="px-4 py-3 font-mono text-xs text-muted">{{ loop.index }}</td>
-                  <td class="px-4 py-3 font-medium">{{ card.player_name or '—' }}</td>
+                <tr
+                  class="data-row border-b border-border last:border-0 transition-colors"
+                >
+                  <td class="px-4 py-3 font-mono text-xs text-muted">
+                    {{ loop.index }}
+                  </td>
+                  <td class="px-4 py-3 font-medium">
+                    {{ card.player_name or '—' }}
+                  </td>
                   <td class="px-4 py-3 text-muted">{{ card.brand or '—' }}</td>
-                  <td class="px-4 py-3 text-muted">{{ card.collection or '—' }}</td>
+                  <td class="px-4 py-3 text-muted">
+                    {{ card.collection or '—' }}
+                  </td>
                   <td class="px-4 py-3 text-muted">{{ card.subset or '—' }}</td>
-                  <td class="px-4 py-3 font-mono text-xs">{{ card.card_number or '—' }}</td>
+                  <td class="px-4 py-3 font-mono text-xs">
+                    {{ card.card_number or '—' }}
+                  </td>
                   <td class="px-4 py-3">{{ card.rookie or '—' }}</td>
                   <td class="px-4 py-3">{{ card.graded or '—' }}</td>
-                  <td class="px-4 py-3 font-mono text-right font-medium">${{ "%.2f"|format(card.value) }}</td>
+                  <td class="px-4 py-3 font-mono text-right font-medium">
+                    ${{ "%.2f"|format(card.value) }}
+                  </td>
                 </tr>
                 {% endfor %}
               </tbody>
@@ -279,23 +357,26 @@
         </div>
         {% endif %}
 
-
         <!-- Tab: Top by Gain/Loss -->
         {% if analysis.top_cards_by_gain %}
-        <div id="tab-by-gain" class="tab-panel bg-card border border-border rounded-2xl overflow-hidden">
-
+        <div
+          id="tab-by-gain"
+          class="tab-panel bg-card border border-border rounded-2xl overflow-hidden"
+        >
           <!-- Sub-toggle: Gains / Losses -->
           <div class="flex gap-2 p-4 border-b border-border">
             <button
               id="btn-gains"
               onclick="showGainLoss('gain')"
-              class="gain-toggle-btn active px-3 py-1 text-xs font-semibold rounded-lg bg-gain text-white transition-colors">
+              class="gain-toggle-btn active px-3 py-1 text-xs font-semibold rounded-lg bg-gain text-white transition-colors"
+            >
               ▲ Biggest Gains
             </button>
             <button
               id="btn-losses"
               onclick="showGainLoss('loss')"
-              class="gain-toggle-btn px-3 py-1 text-xs font-semibold rounded-lg bg-surface text-muted border border-border transition-colors">
+              class="gain-toggle-btn px-3 py-1 text-xs font-semibold rounded-lg bg-surface text-muted border border-border transition-colors"
+            >
               ▼ Biggest Losses
             </button>
           </div>
@@ -303,7 +384,9 @@
           <div class="overflow-x-auto">
             <table class="w-full text-sm">
               <thead>
-                <tr class="border-b border-border bg-surface text-xs text-muted uppercase tracking-wider">
+                <tr
+                  class="border-b border-border bg-surface text-xs text-muted uppercase tracking-wider"
+                >
                   <th class="px-4 py-3 text-left w-8">#</th>
                   <th class="px-4 py-3 text-left">Player</th>
                   <th class="px-4 py-3 text-left">Brand</th>
@@ -362,14 +445,18 @@
         </script>
         {% endif %}
 
-
         <!-- Tab: Best Brands -->
         {% if analysis.best_performing_brands %}
-        <div id="tab-by-brand" class="tab-panel bg-card border border-border rounded-2xl overflow-hidden">
+        <div
+          id="tab-by-brand"
+          class="tab-panel bg-card border border-border rounded-2xl overflow-hidden"
+        >
           <div class="overflow-x-auto">
             <table class="w-full text-sm">
               <thead>
-                <tr class="border-b border-border bg-surface text-xs text-muted uppercase tracking-wider">
+                <tr
+                  class="border-b border-border bg-surface text-xs text-muted uppercase tracking-wider"
+                >
                   <th class="px-4 py-3 text-left w-8">#</th>
                   <th class="px-4 py-3 text-left">Brand</th>
                   <th class="px-4 py-3 text-right">Cards</th>
@@ -380,15 +467,29 @@
               </thead>
               <tbody>
                 {% for brand in analysis.best_performing_brands[:10] %}
-                <tr class="data-row border-b border-border last:border-0 transition-colors">
-                  <td class="px-4 py-3 font-mono text-xs text-muted">{{ loop.index }}</td>
-                  <td class="px-4 py-3 font-medium">{{ brand[brand.keys()|first] }}</td>
-                  <td class="px-4 py-3 font-mono text-right text-muted">{{ brand.card_count }}</td>
-                  <td class="px-4 py-3 font-mono text-right">${{ "%.2f"|format(brand.total_investment) }}</td>
-                  <td class="px-4 py-3 font-mono text-right">${{ "%.2f"|format(brand.total_value) }}</td>
-                  <td class="px-4 py-3 font-mono text-right font-semibold
-                    {% if brand.gain_loss_pct >= 0 %}text-gain{% else %}text-loss{% endif %}">
-                    {% if brand.gain_loss_pct >= 0 %}+{% endif %}{{ "%.2f"|format(brand.gain_loss_pct) }}%
+                <tr
+                  class="data-row border-b border-border last:border-0 transition-colors"
+                >
+                  <td class="px-4 py-3 font-mono text-xs text-muted">
+                    {{ loop.index }}
+                  </td>
+                  <td class="px-4 py-3 font-medium">
+                    {{ brand[brand.keys()|first] }}
+                  </td>
+                  <td class="px-4 py-3 font-mono text-right text-muted">
+                    {{ brand.card_count }}
+                  </td>
+                  <td class="px-4 py-3 font-mono text-right">
+                    ${{ "%.2f"|format(brand.total_investment) }}
+                  </td>
+                  <td class="px-4 py-3 font-mono text-right">
+                    ${{ "%.2f"|format(brand.total_value) }}
+                  </td>
+                  <td
+                    class="px-4 py-3 font-mono text-right font-semibold {% if brand.gain_loss_pct >= 0 %}text-gain{% else %}text-loss{% endif %}"
+                  >
+                    {% if brand.gain_loss_pct >= 0 %}+{% endif %}{{
+                    "%.2f"|format(brand.gain_loss_pct) }}%
                   </td>
                 </tr>
                 {% endfor %}
@@ -397,350 +498,208 @@
           </div>
         </div>
         {% endif %}
+      </section>
 
+      <!-- ── SECTION: Collection ── -->
+      <section id="collection">
+        <h2
+          class="text-xs font-semibold uppercase tracking-widest text-muted mb-4"
+        >
+          Collection
+        </h2>
+
+<!-- Toolbar: search + filters -->
+        <div class="flex flex-wrap items-center gap-3 mb-4">
+          <!-- Global search -->
+          <div class="relative flex-1 min-w-64">
+            <span
+              class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none"
+              >⌕</span
+            >
+            <input
+              id="table-search"
+              type="search"
+              placeholder="Search player, brand, collection…"
+              class="w-full h-10 pl-9 pr-4 text-sm bg-surface border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
+            />
+          </div>
+
+          <!-- Sport filter -->
+          <select
+            id="filter-sport"
+            class="h-10 px-3 text-sm bg-surface border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-accent"
+          >
+            <option value="">All Sports</option>
+          </select>
+
+          <!-- Status filter -->
+          <select
+            id="filter-status"
+            class="h-10 px-3 text-sm bg-surface border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-accent"
+          >
+            <option value="">All Cards</option>
+            <option value="held">In Collection</option>
+            <option value="sold">Sold</option>
+            <option value="rookie">Rookies Only</option>
+            <option value="graded">Graded Only</option>
+            <option value="numbered">Numbered Only</option>
+          </select>
+
+          <!-- Results count -->
+          <div
+            class="flex items-center h-10 px-3 text-xs text-muted font-mono bg-surface border border-border rounded-xl"
+          >
+            <span id="table-count">— cards</span>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="bg-card border border-border rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm" id="collection-table">
+              <thead>
+                <tr
+                  class="border-b border-border bg-surface text-xs text-muted uppercase tracking-wider select-none"
+                >
+                  <th
+                    class="sortable px-4 py-3 text-left cursor-pointer hover:text-ink transition-colors"
+                    data-col="player"
+                  >
+                    Player <span class="sort-icon">↕</span>
+                  </th>
+                  <th
+                    class="sortable px-4 py-3 text-left cursor-pointer hover:text-ink transition-colors"
+                    data-col="sport"
+                  >
+                    Sport <span class="sort-icon">↕</span>
+                  </th>
+                  <th
+                    class="sortable px-4 py-3 text-left cursor-pointer hover:text-ink transition-colors"
+                    data-col="brand"
+                  >
+                    Brand <span class="sort-icon">↕</span>
+                  </th>
+                  <th
+                    class="sortable px-4 py-3 text-left cursor-pointer hover:text-ink transition-colors"
+                    data-col="year"
+                  >
+                    Year <span class="sort-icon">↕</span>
+                  </th>
+                  <th class="px-4 py-3 text-left">Collection</th>
+                  <th class="px-4 py-3 text-left">Card #</th>
+                  <th class="px-4 py-3 text-left">Attrs</th>
+                  <th
+                    class="sortable px-4 py-3 text-left cursor-pointer hover:text-ink transition-colors"
+                    data-col="grade"
+                  >
+                    Grade <span class="sort-icon">↕</span>
+                  </th>
+                  <th
+                    class="sortable px-4 py-3 text-right cursor-pointer hover:text-ink transition-colors"
+                    data-col="investment"
+                  >
+                    Invested <span class="sort-icon">↕</span>
+                  </th>
+                  <th
+                    class="sortable px-4 py-3 text-right cursor-pointer hover:text-ink transition-colors"
+                    data-col="value"
+                  >
+                    Value <span class="sort-icon">↕</span>
+                  </th>
+                  <th
+                    class="sortable px-4 py-3 text-right cursor-pointer hover:text-ink transition-colors"
+                    data-col="gain_loss"
+                  >
+                    G/L <span class="sort-icon">↕</span>
+                  </th>
+                  <th
+                    class="sortable px-4 py-3 text-right cursor-pointer hover:text-ink transition-colors"
+                    data-col="gain_loss_pct"
+                  >
+                    Return <span class="sort-icon">↕</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="collection-tbody">
+                <tr>
+                  <td
+                    colspan="12"
+                    class="px-4 py-8 text-center text-muted text-sm"
+                  >
+                    Loading collection…
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
     </main>
 
-
     <!-- ── FOOTER ── -->
     <footer class="border-t border-border mt-12 py-6">
-      <div class="max-w-screen-xl mx-auto px-6 flex items-center justify-between text-xs text-muted font-mono">
+      <div
+        class="max-w-screen-xl mx-auto px-6 flex items-center justify-between text-xs text-muted font-mono"
+      >
         <span>Card Vault</span>
         <span>{{ analysis.total_cards }} cards in collection</span>
       </div>
     </footer>
 
-
     <!-- ═══════════════════════════════════════════
-         JAVASCRIPT — Tabs + Charts
+         JAVASCRIPT — Auth header + dashboard logic
     ═══════════════════════════════════════════ -->
     <script>
-      /* ── Chart.js shared defaults ── */
-      Chart.defaults.font.family = "'DM Sans', sans-serif";
-      Chart.defaults.font.size   = 12;
-      Chart.defaults.color       = '#888884';
-
-      const PALETTE = [
-        '#2563EB', '#0EA5E9', '#6366F1', '#8B5CF6',
-        '#EC4899', '#F59E0B', '#10B981', '#EF4444',
-        '#14B8A6', '#F97316',
-      ];
-
-      /* ── Tab switching ── */
-      const tabBtns   = document.querySelectorAll('.tab-btn');
-      const tabPanels = document.querySelectorAll('.tab-panel');
-
-      tabBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          // Reset all buttons
-          tabBtns.forEach(b => {
-            b.className = 'tab-btn px-4 py-1.5 text-sm font-medium rounded-lg transition-colors text-muted hover:text-ink';
-          });
-          // Activate clicked button
-          btn.className = 'tab-btn px-4 py-1.5 text-sm font-medium rounded-lg transition-colors bg-card text-ink shadow-sm';
-          // Show target panel
-          const target = btn.dataset.tab;
-          tabPanels.forEach(p => p.classList.remove('active'));
-          document.getElementById(`tab-${target}`)?.classList.add('active');
-        });
-      });
-
-      /* ── Smooth navbar scroll ── */
-      document.querySelectorAll('a[href^="#"]').forEach(link => {
-        link.addEventListener('click', e => {
-          e.preventDefault();
-          document.querySelector(link.getAttribute('href'))
-            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-      });
-
-      /* ── Fetch + render chart helper ──
-         Passes Basic Auth credentials so the chart routes
-         don't return 401/404 when auth is enabled.
-      ── */
-      const AUTH_HEADER = 'Basic ' + btoa(
-        '{{ config["APP_USERNAME"] or "" }}:{{ config["APP_PASSWORD"] or "" }}'
-      );
-
-      async function renderChart(endpoint, canvasId, buildFn) {
-        try {
-          const res  = await fetch(endpoint, {
-            headers: { 'Authorization': AUTH_HEADER },
-          });
-          if (!res.ok) { console.warn(endpoint, res.status, res.statusText); return; }
-          const data = await res.json();
-          if (data.error) { console.warn(endpoint, data.error); return; }
-          const ctx = document.getElementById(canvasId)?.getContext('2d');
-          if (ctx) buildFn(ctx, data);
-        } catch (err) {
-          console.error('Chart error:', endpoint, err);
-        }
-      }
-
-      /* ── Helper: inject insight text below a chart ── */
-      function setInsight(id, text) {
-        const el = document.getElementById(id);
-        if (el && text) el.textContent = text;
-      }
-
-      /* ── Sport chart (doughnut) ── */
-      renderChart('/charts/sport', 'chart-sport', (ctx, data) => {
-        new Chart(ctx, {
-          type: 'doughnut',
-          data: {
-            labels: data.labels,
-            datasets: [{
-              data: data.datasets[0].data,
-              backgroundColor: PALETTE,
-              borderWidth: 2,
-              borderColor: '#fff',
-            }],
-          },
-          options: {
-            cutout: '65%',
-            plugins: { legend: { position: 'right', labels: { boxWidth: 10, padding: 12 } } },
-            animation: { animateRotate: true, duration: 600 },
-          },
-        });
-        // Compute insight client-side (no insight key on this route yet)
-        const total = data.datasets[0].data.reduce((a, b) => a + b, 0);
-        const top   = data.labels[0];
-        const topN  = data.datasets[0].data[0];
-        setInsight('insight-sport',
-          `${total} cards across ${data.labels.length} sport${data.labels.length > 1 ? 's' : ''}. ` +
-          `${top} leads with ${topN} card${topN > 1 ? 's' : ''}.`);
-      });
-
-      /* ── Investment by sport (doughnut) ── */
-      renderChart('/charts/investment-by-sport', 'chart-investment-sport', (ctx, data) => {
-        new Chart(ctx, {
-          type: 'doughnut',
-          data: {
-            labels: data.labels,
-            datasets: [{
-              data: data.datasets[0].data,
-              backgroundColor: PALETTE,
-              borderWidth: 2,
-              borderColor: '#fff',
-            }],
-          },
-          options: {
-            cutout: '65%',
-            plugins: {
-              legend: { position: 'right', labels: { boxWidth: 10, padding: 12 } },
-              tooltip: {
-                callbacks: {
-                  label: (item) => ` €${item.parsed.toFixed(2)}`,
-                },
-              },
-            },
-            animation: { animateRotate: true, duration: 600 },
-          },
-        });
-        setInsight('insight-investment-sport', data.insight || '');
-      });
-
-      /* ── Player chart (horizontal bar) ── */
-      renderChart('/charts/player', 'chart-player', (ctx, data) => {
-        new Chart(ctx, {
-          type: 'bar',
-          data: {
-            labels: data.labels,
-            datasets: [{
-              data: data.datasets[0].data,
-              backgroundColor: PALETTE[0] + 'CC',
-              borderColor: PALETTE[0],
-              borderWidth: 1,
-              borderRadius: 4,
-            }],
-          },
-          options: {
-            indexAxis: 'y',
-            plugins: { legend: { display: false } },
-            scales: {
-              x: { grid: { color: '#E8E8E4' }, ticks: { stepSize: 1 } },
-              y: { grid: { display: false } },
-            },
-            animation: { duration: 600 },
-          },
-        });
-        const topPlayer = data.labels[data.labels.length - 1];
-        const topCount  = data.datasets[0].data[data.datasets[0].data.length - 1];
-        setInsight('insight-player',
-          `${topPlayer} has the most cards in the collection (${topCount}).`);
-      });
-
-      /* ── Grading breakdown (doughnut) ── */
-      renderChart('/charts/grading', 'chart-grading', (ctx, data) => {
-        new Chart(ctx, {
-          type: 'doughnut',
-          data: {
-            labels: data.labels,
-            datasets: [{
-              data: data.datasets[0].data,
-              backgroundColor: PALETTE,
-              borderWidth: 2,
-              borderColor: '#fff',
-            }],
-          },
-          options: {
-            cutout: '65%',
-            plugins: { legend: { position: 'right', labels: { boxWidth: 10, padding: 12 } } },
-            animation: { animateRotate: true, duration: 600 },
-          },
-        });
-        setInsight('insight-grading', data.insight || '');
-      });
-
-      /* ── Year chart (line) ── */
-      renderChart('/charts/year', 'chart-year', (ctx, data) => {
-        new Chart(ctx, {
-          type: 'line',
-          data: {
-            labels: data.labels,
-            datasets: [{
-              data: data.datasets[0].data,
-              borderColor: PALETTE[0],
-              backgroundColor: PALETTE[0] + '18',
-              borderWidth: 2,
-              pointRadius: 4,
-              pointBackgroundColor: PALETTE[0],
-              fill: true,
-              tension: 0.3,
-            }],
-          },
-          options: {
-            plugins: { legend: { display: false } },
-            scales: {
-              x: { grid: { color: '#E8E8E4' } },
-              y: { grid: { color: '#E8E8E4' }, beginAtZero: true },
-            },
-            animation: { duration: 600 },
-          },
-        });
-        const peakYear  = data.labels[data.datasets[0].data.indexOf(Math.max(...data.datasets[0].data))];
-        const peakCount = Math.max(...data.datasets[0].data);
-        setInsight('insight-year',
-          `Most cards are from ${peakYear} (${peakCount} card${peakCount > 1 ? 's' : ''}). ` +
-          `Collection spans ${data.labels.length} distinct release year${data.labels.length > 1 ? 's' : ''}.`);
-      });
-
-      /* ── Value distribution (bar histogram) ── */
-      renderChart('/charts/value-distribution', 'chart-value', (ctx, data) => {
-        new Chart(ctx, {
-          type: 'bar',
-          data: {
-            labels: data.labels,
-            datasets: [{
-              data: data.datasets[0].data,
-              backgroundColor: PALETTE[2] + 'AA',
-              borderColor: PALETTE[2],
-              borderWidth: 1,
-              borderRadius: 3,
-            }],
-          },
-          options: {
-            plugins: { legend: { display: false } },
-            scales: {
-              x: { display: false },
-              y: { grid: { color: '#E8E8E4' }, beginAtZero: true },
-            },
-            animation: { duration: 600 },
-          },
-        });
-        const excluded = data.excluded_count || 0;
-        const note = excluded > 0
-          ? `Outlier filter applied — ${excluded} high-value card${excluded > 1 ? 's' : ''} not shown to preserve scale.`
-          : 'All card values included.';
-        setInsight('insight-value', note);
-      });
-
-      /* ── ROI by purchase venue (horizontal bar) ── */
-      renderChart('/charts/roi-by-venue', 'chart-roi-venue', (ctx, data) => {
-        const colors = data.datasets[0].data.map(
-          v => v >= 0 ? PALETTE[6] + 'CC' : PALETTE[7] + 'CC'
+      /* Inject Basic Auth credentials for chart API calls */
+      window.AUTH_HEADER =
+        "Basic " +
+        btoa(
+          '{{ config["APP_USERNAME"] or "" }}:{{ config["APP_PASSWORD"] or "" }}',
         );
-        const borders = data.datasets[0].data.map(
-          v => v >= 0 ? PALETTE[6] : PALETTE[7]
-        );
-        new Chart(ctx, {
-          type: 'bar',
-          data: {
-            labels: data.labels,
-            datasets: [{
-              data: data.datasets[0].data,
-              backgroundColor: colors,
-              borderColor: borders,
-              borderWidth: 1,
-              borderRadius: 4,
-            }],
-          },
-          options: {
-            indexAxis: 'y',
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                callbacks: { label: (item) => ` ${item.parsed.x > 0 ? '+' : ''}${item.parsed.x.toFixed(1)} %` },
-              },
-            },
-            scales: {
-              x: {
-                grid: { color: '#E8E8E4' },
-                ticks: { callback: (v) => `${v > 0 ? '+' : ''}${v}%` },
-              },
-              y: { grid: { display: false } },
-            },
-            animation: { duration: 600 },
-          },
-        });
-        setInsight('insight-roi-venue', data.insight || '');
-      });
-
-      /* ── Realised vs Unrealised P&L (grouped bar) ── */
-      renderChart('/charts/pnl-status', 'chart-pnl', (ctx, data) => {
-        new Chart(ctx, {
-          type: 'bar',
-          data: {
-            labels: data.labels,
-            datasets: [
-              {
-                label: 'Realised P&L',
-                data: data.datasets[0].data,
-                backgroundColor: PALETTE[6] + 'CC',  // green
-                borderColor: PALETTE[6],
-                borderWidth: 1,
-                borderRadius: 4,
-              },
-              {
-                label: 'Unrealised P&L',
-                data: data.datasets[1].data,
-                backgroundColor: PALETTE[0] + 'CC',  // blue
-                borderColor: PALETTE[0],
-                borderWidth: 1,
-                borderRadius: 4,
-              },
-            ],
-          },
-          options: {
-            plugins: {
-              legend: { position: 'top', labels: { boxWidth: 10, padding: 12 } },
-              tooltip: {
-                callbacks: { label: (item) => ` ${item.dataset.label}: €${item.parsed.y.toFixed(0)}` },
-              },
-            },
-            scales: {
-              x: { grid: { display: false } },
-              y: {
-                grid: { color: '#E8E8E4' },
-                ticks: { callback: (v) => `€${v}` },
-              },
-            },
-            animation: { duration: 600 },
-          },
-        });
-        setInsight('insight-pnl', data.insight || '');
-      });
     </script>
 
+    <!-- Gain/Loss table rendering (needs Jinja2 data) -->
+    <script>
+      const gainLossDatasets = {
+        gain: {{ analysis.top_cards_by_gain | tojson }},
+        loss: {{ analysis.bottom_cards_by_gain | default([]) | tojson }}
+      };
+
+      function renderGainLossRows(data) {
+        const fmt = (v) => (+(v ?? 0)).toFixed(2);
+        return data.map((card, i) => {
+          const gl = card.gain_loss ?? 0;
+          const isPos = gl >= 0;
+          const colorCls = isPos ? 'text-green-600' : 'text-red-600';
+          const sign = isPos ? '+' : '';
+          return `<tr class="data-row border-b border-border last:border-0 transition-colors">
+            <td class="px-4 py-3 font-mono text-xs text-muted">${i + 1}</td>
+            <td class="px-4 py-3 font-medium">${card.player_name ?? '—'}</td>
+            <td class="px-4 py-3 text-muted">${card.brand ?? '—'}</td>
+            <td class="px-4 py-3 text-muted">${card.year ?? '—'}</td>
+            <td class="px-4 py-3 font-mono text-xs">${card.card_number ?? '—'}</td>
+            <td class="px-4 py-3 font-mono text-right">$${fmt(card.investment)}</td>
+            <td class="px-4 py-3 font-mono text-right">$${fmt(card.current_value)}</td>
+            <td class="px-4 py-3 font-mono text-right font-semibold ${colorCls}">${sign}$${fmt(gl)}</td>
+            <td class="px-4 py-3 font-mono text-right font-semibold ${colorCls}">${sign}${fmt(card.gain_loss_pct ?? 0)}%</td>
+          </tr>`;
+        }).join('');
+      }
+
+      function showGainLoss(mode) {
+        document.getElementById('btn-gains').className =
+          'gain-toggle-btn px-3 py-1 text-xs font-semibold rounded-lg transition-colors ' +
+          (mode === 'gain' ? 'bg-green-600 text-white' : 'bg-surface text-muted border border-border');
+        document.getElementById('btn-losses').className =
+          'gain-toggle-btn px-3 py-1 text-xs font-semibold rounded-lg transition-colors ' +
+          (mode === 'loss' ? 'bg-red-600 text-white' : 'bg-surface text-muted border border-border');
+        document.getElementById('gain-loss-tbody').innerHTML =
+          renderGainLossRows(gainLossDatasets[mode]);
+      }
+
+      showGainLoss('gain');
+    </script>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
   </body>
 </html>
